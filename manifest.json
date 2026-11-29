@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "World Clock",
-    "description": "A world clock: one row per city, sortable by time of day, and a globe.",
+    "description": "A world clock: one row per city, sortable by how far ahead each one is, and a globe.",
     "category": "Time",
     "aliases": [
       "worldclock",

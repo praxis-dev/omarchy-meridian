@@ -146,8 +146,8 @@ Item {
     }
   }
 
-  // The selector for the brackets on the row you are in: a reticle, dim and
-  // empty while off. It keeps its place by the globe whatever the labels
+  // The selector for the brackets on the row you are in: the same brackets,
+  // small, and dim while off. It keeps its place by the globe whatever the labels
   // beside it grow to.
   Item {
     id: locator
@@ -159,10 +159,12 @@ Item {
     opacity: listControls.opacity
     visible: opacity > 0
 
-    Reticle {
+    Brackets {
       id: locatorMark
       anchors.centerIn: parent
-      armed: hero.locateOn
+      width: Style.space(15)
+      height: Style.space(11)
+      leg: Style.space(4)
       color: hero.locateOn || locatorMouse.containsMouse ? hero.foreground : hero.dim
     }
 

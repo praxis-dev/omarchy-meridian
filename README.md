@@ -10,7 +10,7 @@ Omarchy, with a plainer panel and a sortable list:
 - The globe sits in the panel's top corner; click it for the big globe
 - A sort toggle: your own order, furthest ahead first, or furthest behind first
 - A 24h / AM/PM switch beside it
-- A reticle beside the globe marks the row of the city you are in: corner
+- A pair of small brackets beside the globe marks the row of the city you are in: corner
   brackets round it. Turned on, it adds that city when
   the list lacks it; remove the row and it turns itself off. The city is the
   one set with `w`, else your time zone's own, so nothing is looked up online

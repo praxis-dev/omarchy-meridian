@@ -14,6 +14,9 @@ tests, and commits.
   rebuilt with `tools/build-places.py`. The geocoder is asked only when no
   bundled city or zone matches, so results never arrive in two steps
 - Panel size (`size` setting: compact, medium, full), stepped from the header
+- `locate` setting: marks the row of `hereZone` with `Brackets.qml` and
+  `Reticle.qml` (also the header's selector); `ensureLocated()` adds the row
+  when missing, `setZones()` clears the setting when that row is removed
 - `Model.js` `NAMED_ZONES` — US zones by name ("Pacific Time"), searchable by abbreviation (pst, mnt)
 - `Panel.qml` — `storedZones` is the saved order and every edit works on it;
   `zones` is what is shown (sorted or not) and is only replaced by `resort()`

@@ -10,6 +10,10 @@ Omarchy, with a plainer panel and a sortable list:
 - The globe sits in the panel's top corner; click it for the big globe
 - A sort toggle: your own order, furthest ahead first, or furthest behind first
 - A 24h / AM/PM switch beside it
+- A reticle beside the globe marks the row of the city you are in: corner
+  brackets and the same reticle by its name. Turned on, it adds that city when
+  the list lacks it; remove the row and it turns itself off. The city is the
+  one set with `w`, else your time zone's own, so nothing is looked up online
 - The big globe shades its night side, darkening through the twilights
 - A size switch: compact (a third of the screen), medium (two thirds) or full
   height; a list taller than its size scrolls
@@ -47,13 +51,14 @@ order, and sorting never changes the order you arranged.
 ```bash
 omarchy-shell praxis-dev.world-clock sort asc     # or desc, manual
 omarchy-shell praxis-dev.world-clock size compact # or medium, full
+omarchy-shell praxis-dev.world-clock locate on    # or off
 omarchy-shell praxis-dev.world-clock toggle
 ```
 
 ## Keys
 
 `↑` `↓` pick a city, `←` `→` shift the clocks an hour, `Space` opens the globe,
-`s` sorts, `z` steps the panel size, `a` adds a city, `p` edits who is there, `w` sets where you are,
+`s` sorts, `l` marks where you are, `z` steps the panel size, `a` adds a city, `p` edits who is there, `w` sets where you are,
 `h` returns to home, `t` flips 12/24-hour, `Alt+T` flips °F/°C, `r` refreshes.
 
 ## Network

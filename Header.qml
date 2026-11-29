@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
+import qs.Ui
 import "GlobeModel.js" as Solar
 
 // The strip above the list: the sort toggle at one end, the little globe in
@@ -22,6 +23,11 @@ Item {
   // How tall the panel may grow; a click steps to the next size.
   property string sizeLabel: ""
   property string note: ""
+  // Whether the row you are in is marked, the colour the mark takes, and what
+  // its selector says on hover.
+  property bool locateOn: false
+  property color locateColor: foreground
+  property string locateTip: ""
 
   // 0 is the list, 1 is the globe filling the panel.
   property real zoom: 0
@@ -41,6 +47,7 @@ Item {
   signal sortClicked()
   signal hourClicked()
   signal sizeClicked()
+  signal locateClicked()
   signal globeClicked(bool slow)
 
   // Three turns that land on `lon`; null replays the last endpoints.
@@ -67,10 +74,10 @@ Item {
   Row {
     id: listControls
     anchors.left: parent.left
-    anchors.right: heroIcon.left
+    anchors.right: locator.left
     anchors.rightMargin: Style.spacing.md
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Style.space(18)
+    spacing: Style.space(14)
     opacity: 1 - Util.clamp(hero.zoom / 0.3, 0, 1)
     visible: opacity > 0
 
@@ -138,6 +145,41 @@ Item {
       color: Commons.Color.accent
       font.family: hero.fontFamily
       font.pixelSize: Style.font.caption
+    }
+  }
+
+  // The selector for the mark on the row you are in: the same reticle, dim
+  // and empty while off. It keeps its place by the globe whatever the labels
+  // beside it grow to.
+  Item {
+    id: locator
+    anchors.right: heroIcon.left
+    anchors.rightMargin: Style.spacing.md
+    anchors.verticalCenter: parent.verticalCenter
+    width: locatorMark.width + Style.space(8)
+    height: locatorMark.height + Style.space(8)
+    opacity: listControls.opacity
+    visible: opacity > 0
+
+    Reticle {
+      id: locatorMark
+      anchors.centerIn: parent
+      armed: hero.locateOn
+      color: hero.locateOn ? hero.locateColor : locatorMouse.containsMouse ? hero.foreground : hero.dim
+    }
+
+    MouseArea {
+      id: locatorMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: hero.locateClicked()
+    }
+
+    PanelToolTip {
+      visible: hero.locateTip !== "" && locatorMouse.containsMouse
+      text: hero.locateTip
+      fontFamily: hero.fontFamily
     }
   }
 

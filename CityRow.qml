@@ -31,6 +31,12 @@ Rectangle {
   readonly property bool dragged: panel.dragIndex === index
   readonly property var people: modelData.people || []
   readonly property bool editingPeople: panel.peopleEditIndex === index
+  // The row you are in, while the header's selector is on.
+  readonly property bool here: panel.hereRow !== null
+    && modelData.label === panel.hereRow.label && modelData.id === panel.hereRow.id
+  // 0 to 1 as the mark closes on the row; it rests there and does not move again.
+  property real lock: here ? 1 : 0
+  Behavior on lock { NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutCubic } }
 
   // Lightest at midday, darkest at night, so the list dims into the small hours.
   readonly property real dayFill: 0.10
@@ -92,6 +98,15 @@ Rectangle {
   Behavior on opacity { NumberAnimation { duration: Style.duration(120) } }
 
   HoverHandler { id: rowHover }
+
+  // Under the row's buttons, which share its top corner.
+  Brackets {
+    anchors.fill: parent
+    visible: row.lock > 0
+    opacity: row.lock
+    inset: (1 - row.lock) * Style.space(9)
+    color: row.panel.ice
+  }
 
   // The row body is the reorder grab; later siblings keep their own taps.
   MouseArea {
@@ -182,6 +197,14 @@ Rectangle {
         font.pixelSize: Style.font.subtitle
         font.weight: Font.DemiBold
         elide: Text.ElideRight
+      }
+
+      Reticle {
+        Layout.alignment: Qt.AlignVCenter
+        visible: row.lock > 0
+        opacity: row.lock
+        size: Style.space(13)
+        color: row.panel.ice
       }
 
       // Takes the slack, so the weather sits against the time column in every row.

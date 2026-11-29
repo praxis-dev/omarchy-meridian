@@ -55,7 +55,7 @@ Panel {
     if (!Sort.sameList(next, zones)) zones = next
   }
 
-  onStoredZonesChanged: resort()
+  onStoredZonesChanged: { resort(); Qt.callLater(ensureLocated) }
   onSortModeChanged: resort()
   onProbeChanged: resort()
   onNowMsChanged: resort()
@@ -79,6 +79,40 @@ Panel {
   readonly property string sizeLabel: sizeMode === "compact" ? strings.t("worldclock.sizeCompact")
     : sizeMode === "medium" ? strings.t("worldclock.sizeMedium") : strings.t("worldclock.sizeFull")
   function cycleSize() { persistSettings({ size: Model.nextSize(sizeMode) }) }
+
+  // ---- where you are, marked
+  // `locate` marks the row of the city you are in. That city is `hereZone`:
+  // the one picked with "Where are you?", else the machine's time zone's own.
+  // On, a list without it gains it; removing that row turns the mark off.
+  readonly property bool locate: setting("locate", false) === true
+  readonly property int hereStored: hereZone ? Model.indexOfZone(storedZones, hereZone.label, hereZone.id) : -1
+  readonly property var hereRow: locate && hereStored >= 0 ? storedZones[hereStored] : null
+
+  function toggleLocate() {
+    var on = !locate
+    persistSettings({ locate: on ? true : undefined })
+    if (on) locateScroll.restart()
+  }
+
+  // Run a beat after any change it reads, so a removal that also turns the
+  // mark off is never answered by adding the city back.
+  function ensureLocated() {
+    if (!locate || !hereZone || needsSeed || hereStored >= 0) return
+    setZones(Model.addZone(storedZones, hereZone.id, hereZone.label, hereZone))
+  }
+
+  onLocateChanged: Qt.callLater(ensureLocated)
+  onHereZoneChanged: Qt.callLater(ensureLocated)
+
+  // Once the row is there and laid out, bring it into view.
+  Timer {
+    id: locateScroll
+    interval: 220
+    onTriggered: {
+      var at = root.hereRow ? Model.indexOfZone(root.zones, root.hereRow.label, root.hereRow.id) : -1
+      if (at >= 0 && root.cityRows && !root.globeMode) root.scrollToItem(root.cityRows.itemAt(at))
+    }
+  }
 
   readonly property var probeIds: needsSeed ? zoneIds.concat(Model.seedCandidateZones()) : zoneIds
 
@@ -164,6 +198,8 @@ Panel {
   readonly property color fainter: Qt.darker(foreground, 2.1)
   // A literal gold: several themes' "yellow" is not yellow.
   readonly property color daylightMarker: "#E5C736"
+  // The mark on the row you are in: the foreground gone cold.
+  readonly property color ice: Model.mix(foreground, Qt.color("#7FCBFF"), 0.6)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // ---- the zoom
@@ -521,7 +557,10 @@ Panel {
 
   function setZones(next) {
     if (next === storedZones) return
-    persistSettings({ cities: Model.serializeCities(next), zones: undefined })
+    var values = { cities: Model.serializeCities(next), zones: undefined }
+    // The marked row went: the mark goes with it rather than adding it back.
+    if (locate && hereStored >= 0 && Model.indexOfZone(next, hereZone.label, hereZone.id) < 0) values.locate = undefined
+    persistSettings(values)
     refresh()
     refreshFacts()
     fetchProfiles()
@@ -1036,6 +1075,13 @@ Panel {
       return root.sortMode
     }
 
+    // Marks the row of the city you are in: "on", "off"; anything else flips it.
+    function locate(mode: string): string {
+      var wanted = String(mode).toLowerCase()
+      if ((wanted !== "on" && wanted !== "off") || (wanted === "on") !== root.locate) root.toggleLocate()
+      return root.locate ? "on" : "off"
+    }
+
     // The people in a city, by its name: "Emir, @sarahdev"; "" clears them.
     function who(city: string, people: string): string {
       var name = String(city).trim().toLowerCase()
@@ -1121,7 +1167,7 @@ Panel {
       // "+" searches in either view; "j" jumps on the globe, "a" adds on the list.
       // "t" flips 24-hour and AM/PM time, like clicking a row's time, and Alt+T
       // flips Fahrenheit and Celsius, like clicking a temperature. On the list,
-      // "s" steps the sort like its toggle, "w" asks where you are, "h" takes the
+      // "s" steps the sort like its toggle, "l" marks the row you are in, "w" asks where you are, "h" takes the
       // focus back home, and "p" edits who is in the picked city, like its person
       // button.
       onTextKey: function(text, modifiers) {
@@ -1137,6 +1183,8 @@ Panel {
           root.cycleSort()
         } else if (!root.globeMode && key === "z") {
           root.cycleSize()
+        } else if (!root.globeMode && key === "l") {
+          root.toggleLocate()
         } else if (!root.globeMode && key === "h") {
           root.focusOn(-1)
         } else if (!root.globeMode && key === "w") {
@@ -1220,6 +1268,10 @@ Panel {
             onHourClicked: root.toggleHour24()
             sizeLabel: root.sizeLabel
             onSizeClicked: root.cycleSize()
+            locateOn: root.locate
+            locateColor: root.ice
+            locateTip: strings.t("worldclock.locate")
+            onLocateClicked: root.toggleLocate()
             onGlobeClicked: function(slow) { root.setGlobeMode(!root.globeMode, slow) }
           }
 

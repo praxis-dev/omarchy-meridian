@@ -30,7 +30,8 @@
       "globeEnabled": true,
       "smoothMotion": true,
       "sort": "manual",
-      "size": "full"
+      "size": "full",
+      "locate": false
     },
     "schema": [
       {
@@ -55,6 +56,12 @@
         "type": "string",
         "label": "Panel height: compact (a third of the screen), medium (two thirds) or full (as tall as the list needs)",
         "defaultValue": "full"
+      },
+      {
+        "key": "locate",
+        "type": "boolean",
+        "label": "Mark the row of the city you are in, adding it to the list when it is missing",
+        "defaultValue": false
       },
       {
         "key": "units",

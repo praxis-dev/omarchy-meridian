@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "author": "Igor Chesnokov",
   "license": "MIT",
-  "description": "A world clock for the Omarchy bar: the time in several cities at once, sortable by time of day, with a spinnable globe. A fork of Elsewhen by Jason Fried.",
+  "description": "A world clock for the Omarchy bar: the time in several cities at once, sortable by how far ahead each one is, with a spinnable globe. A fork of Elsewhen by Jason Fried.",
   "kinds": [
     "bar-widget"
   ],

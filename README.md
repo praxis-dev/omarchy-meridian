@@ -37,8 +37,8 @@ Click the toggle at the top of the panel, or press `s`, to step through:
 | Order | Setting | What it does |
 |-------|---------|--------------|
 | Manual order | `"sort": "manual"` | The order you drag the rows into |
-| Earliest first | `"sort": "asc"` | By date and time, from the city furthest ahead (the first into each new day) |
-| Latest first | `"sort": "desc"` | The reverse, from the city furthest behind |
+| Furthest ahead first | `"sort": "asc"` | By date and time, from the city furthest ahead (the first into each new day) |
+| Furthest behind first | `"sort": "desc"` | The reverse, from the city furthest behind |
 
 The sort follows the date and the time together, so a city already on tomorrow
 sorts ahead of every city still on today. Rows can only be dragged in manual

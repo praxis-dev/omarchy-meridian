@@ -47,7 +47,7 @@
       {
         "key": "sort",
         "type": "string",
-        "label": "City order: manual (drag to arrange), asc (earliest time of day first) or desc",
+        "label": "City order: manual (drag to arrange), asc (furthest ahead first) or desc (furthest behind first)",
         "defaultValue": "manual"
       },
       {

@@ -41,7 +41,7 @@
   "worldclock.sizeCompact": "Компактно",
   "worldclock.sizeFull": "Во всю высоту",
   "worldclock.sizeMedium": "Средне",
-  "worldclock.sortAsc": "Сначала раннее",
-  "worldclock.sortDesc": "Сначала позднее",
+  "worldclock.sortAsc": "Сначала опережающие",
+  "worldclock.sortDesc": "Сначала отстающие",
   "worldclock.sortManual": "Свой порядок"
 }

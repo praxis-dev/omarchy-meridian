@@ -1,9 +1,8 @@
 import QtQuick
 import qs.Commons
 
-// The mark for where you are: a ring and four ticks, and a dot once it is
-// armed. Nothing in it moves. The header's selector and the row it points at
-// draw the same mark, so one reads as the switch for the other.
+// The header's selector for marking where you are: a ring and four ticks,
+// and a dot once it is armed. Nothing in it moves.
 Item {
   id: reticle
 

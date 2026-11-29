@@ -105,7 +105,7 @@ Rectangle {
     visible: row.lock > 0
     opacity: row.lock
     inset: (1 - row.lock) * Style.space(9)
-    color: row.panel.ice
+    color: row.dim
   }
 
   // The row body is the reorder grab; later siblings keep their own taps.
@@ -197,14 +197,6 @@ Rectangle {
         font.pixelSize: Style.font.subtitle
         font.weight: Font.DemiBold
         elide: Text.ElideRight
-      }
-
-      Reticle {
-        Layout.alignment: Qt.AlignVCenter
-        visible: row.lock > 0
-        opacity: row.lock
-        size: Style.space(13)
-        color: row.panel.ice
       }
 
       // Takes the slack, so the weather sits against the time column in every row.

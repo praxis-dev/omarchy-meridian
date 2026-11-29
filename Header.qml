@@ -23,10 +23,8 @@ Item {
   // How tall the panel may grow; a click steps to the next size.
   property string sizeLabel: ""
   property string note: ""
-  // Whether the row you are in is marked, the colour the mark takes, and what
-  // its selector says on hover.
+  // Whether the row you are in is marked, and what its selector says on hover.
   property bool locateOn: false
-  property color locateColor: foreground
   property string locateTip: ""
 
   // 0 is the list, 1 is the globe filling the panel.
@@ -148,8 +146,8 @@ Item {
     }
   }
 
-  // The selector for the mark on the row you are in: the same reticle, dim
-  // and empty while off. It keeps its place by the globe whatever the labels
+  // The selector for the brackets on the row you are in: a reticle, dim and
+  // empty while off. It keeps its place by the globe whatever the labels
   // beside it grow to.
   Item {
     id: locator
@@ -165,7 +163,7 @@ Item {
       id: locatorMark
       anchors.centerIn: parent
       armed: hero.locateOn
-      color: hero.locateOn ? hero.locateColor : locatorMouse.containsMouse ? hero.foreground : hero.dim
+      color: hero.locateOn || locatorMouse.containsMouse ? hero.foreground : hero.dim
     }
 
     MouseArea {

@@ -198,8 +198,6 @@ Panel {
   readonly property color fainter: Qt.darker(foreground, 2.1)
   // A literal gold: several themes' "yellow" is not yellow.
   readonly property color daylightMarker: "#E5C736"
-  // The mark on the row you are in: the foreground gone cold.
-  readonly property color ice: Model.mix(foreground, Qt.color("#7FCBFF"), 0.6)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
 
   // ---- the zoom
@@ -1269,7 +1267,6 @@ Panel {
             sizeLabel: root.sizeLabel
             onSizeClicked: root.cycleSize()
             locateOn: root.locate
-            locateColor: root.ice
             locateTip: strings.t("worldclock.locate")
             onLocateClicked: root.toggleLocate()
             onGlobeClicked: function(slow) { root.setGlobeMode(!root.globeMode, slow) }

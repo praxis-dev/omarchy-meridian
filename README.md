@@ -9,6 +9,7 @@ Omarchy, with a plainer panel and a sortable list:
 - No title and no "It's … here" line: the panel opens straight onto the cities
 - The globe sits in the panel's top corner; click it for the big globe
 - A sort toggle: your own order, earliest time of day first, or latest first
+- A 24h / AM/PM switch beside it
 
 Everything else is Elsewhen's: weather, sunrise and sunset, scrubbing a strip
 to shift every clock, the people in each city, and the globe.

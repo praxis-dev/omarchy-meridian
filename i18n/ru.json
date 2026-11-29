@@ -35,6 +35,8 @@
   "elsewhen.whereAreYou": "Где вы?",
   "elsewhen.worldClock": "Мировые часы",
   "elsewhen.yesterday": "Вчера",
+  "worldclock.hour12": "AM/PM",
+  "worldclock.hour24": "24h",
   "worldclock.sortAsc": "Сначала раннее",
   "worldclock.sortDesc": "Сначала позднее",
   "worldclock.sortManual": "Свой порядок"

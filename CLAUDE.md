@@ -23,6 +23,7 @@ tests, and commits.
 - Row indexes from the list are indexes into `zones`; map them with
   `storedIndex()` before editing `storedZones`.
 - Never edit `/usr/share/omarchy`.
+- QML and JS changes need `omarchy restart shell`; the symlinked folder is not hot-reloaded.
 
 ## Checks
 

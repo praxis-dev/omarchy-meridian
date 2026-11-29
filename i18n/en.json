@@ -31,6 +31,8 @@
   "elsewhen.whereAreYou": "Where are you?",
   "elsewhen.worldClock": "World clock",
   "elsewhen.yesterday": "Yesterday",
+  "worldclock.hour12": "AM/PM",
+  "worldclock.hour24": "24h",
   "worldclock.sortAsc": "Earliest first",
   "worldclock.sortDesc": "Latest first",
   "worldclock.sortManual": "Manual order"

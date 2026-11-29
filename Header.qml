@@ -17,6 +17,8 @@ Item {
   // shifted while a strip is scrubbed.
   property string sortLabel: ""
   property bool sortActive: false
+  // The clock the rows are on, "24h" or "AM/PM"; a click flips it.
+  property string hourLabel: ""
   property string note: ""
 
   // 0 is the list, 1 is the globe filling the panel.
@@ -35,6 +37,7 @@ Item {
   readonly property real spin: heroIcon.spin
 
   signal sortClicked()
+  signal hourClicked()
   signal globeClicked(bool slow)
 
   // Three turns that land on `lon`; null replays the last endpoints.
@@ -64,7 +67,7 @@ Item {
     anchors.right: heroIcon.left
     anchors.rightMargin: Style.spacing.md
     anchors.verticalCenter: parent.verticalCenter
-    spacing: Style.spacing.md
+    spacing: Style.space(18)
     opacity: 1 - Util.clamp(hero.zoom / 0.3, 0, 1)
     visible: opacity > 0
 
@@ -92,6 +95,21 @@ Item {
         cursorShape: Qt.PointingHandCursor
       }
       TapHandler { onTapped: hero.sortClicked() }
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      text: hero.hourLabel
+      visible: text !== ""
+      color: hourHover.hovered ? hero.foreground : hero.dim
+      font.family: hero.fontFamily
+      font.pixelSize: Style.font.caption
+
+      HoverHandler {
+        id: hourHover
+        cursorShape: Qt.PointingHandCursor
+      }
+      TapHandler { onTapped: hero.hourClicked() }
     }
 
     // Accent, so a shifted time is never taken for now.

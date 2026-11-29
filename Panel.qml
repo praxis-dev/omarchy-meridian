@@ -1162,6 +1162,7 @@ Panel {
             width: parent.width
             sortLabel: root.sortLabel
             sortActive: !root.reorderable
+            hourLabel: root.hour24 ? strings.t("worldclock.hour24") : strings.t("worldclock.hour12")
             note: root.scrubLabel
             foreground: root.foreground
             dim: root.dim
@@ -1174,6 +1175,7 @@ Panel {
             markerLat: root.focusLat
             markerLon: root.focusLon
             onSortClicked: root.cycleSort()
+            onHourClicked: root.toggleHour24()
             onGlobeClicked: function(slow) { root.setGlobeMode(!root.globeMode, slow) }
           }
 

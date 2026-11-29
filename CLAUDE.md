@@ -10,6 +10,7 @@ tests, and commits.
 
 - `Header.qml` replaces `HeroTitle.qml`: sort toggle, globe icon in the corner
 - `Sort.js` — the list order; tested with `node --test`
+- `Model.js` `NAMED_ZONES` — US zones by name ("Pacific Time"), searchable by abbreviation (pst, mnt)
 - `Panel.qml` — `storedZones` is the saved order and every edit works on it;
   `zones` is what is shown (sorted or not) and is only replaced by `resort()`
 - `i18n/` — the plugin's own catalogs, copied from Omarchy's `elsewhen.*`

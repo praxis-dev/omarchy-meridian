@@ -646,7 +646,20 @@ function removeZone(zones, id) {
   return out.length === zones.length ? zones : out
 }
 
-// `timedatectl list-timezones` plus CITY_ALIASES -> picker options, minus `existing`.
+// The US time zones by the names people call them. Each is a row of its own,
+// placed at the zone's main city so it has weather and a spot on the globe,
+// and found by its abbreviations as well as its name.
+var NAMED_ZONES = [
+  { label: "Eastern Time", id: "America/New_York", keys: ["et", "est", "edt"], lat: 40.71, lon: -74.01 },
+  { label: "Central Time", id: "America/Chicago", keys: ["ct", "cst", "cdt"], lat: 41.85, lon: -87.65 },
+  { label: "Mountain Time", id: "America/Denver", keys: ["mt", "mst", "mdt", "mnt"], lat: 39.74, lon: -104.98 },
+  { label: "Pacific Time", id: "America/Los_Angeles", keys: ["pt", "pst", "pdt"], lat: 34.05, lon: -118.24 },
+  { label: "Alaska Time", id: "America/Anchorage", keys: ["akt", "akst", "akdt"], lat: 61.22, lon: -149.9 },
+  { label: "Hawaii Time", id: "Pacific/Honolulu", keys: ["ht", "hst"], lat: 21.31, lon: -157.86 }
+]
+
+// `timedatectl list-timezones` plus CITY_ALIASES and NAMED_ZONES -> picker
+// options, minus `existing`.
 function zoneOptions(text, existing) {
   var lines = String(text || "").split("\n")
   var seen = {}
@@ -668,14 +681,32 @@ function zoneOptions(text, existing) {
   for (var j = 0; j < CITY_ALIASES.length; j++)
     offer(CITY_ALIASES[j].id, CITY_ALIASES[j].label)
 
+  for (var k = 0; k < NAMED_ZONES.length; k++) {
+    var named = NAMED_ZONES[k]
+    var before = out.length
+    offer(named.id, named.label)
+    if (out.length === before) continue
+    out[before].keys = named.keys
+    out[before].lat = named.lat
+    out[before].lon = named.lon
+    out[before].region = named.keys.slice(1).join(" / ").toUpperCase()
+  }
+
   out.sort(function(a, b) { return a.label < b.label ? -1 : (a.label > b.label ? 1 : 0) })
   return out
 }
 
-// Matches city name or IANA id; city-name prefixes sort first.
+function hasKey(option, q) {
+  for (var i = 0; option.keys && i < option.keys.length; i++) if (option.keys[i].indexOf(q) === 0) return true
+  return false
+}
+
+// Matches city name or IANA id; a zone's abbreviation ("pst") comes first,
+// then city-name prefixes.
 function searchZones(options, query, limit) {
   var q = String(query || "").trim().toLowerCase()
   var max = limit === undefined ? 6 : limit
+  var keyed = []
   var starts = []
   var contains = []
   for (var i = 0; i < options.length; i++) {
@@ -683,11 +714,12 @@ function searchZones(options, query, limit) {
     var label = String(o.label).toLowerCase()
     var id = String(o.value).toLowerCase()
     if (q === "") { starts.push(o); }
+    else if (q.length > 1 && hasKey(o, q)) keyed.push(o)
     else if (label.indexOf(q) === 0) starts.push(o)
     else if (label.indexOf(q) !== -1 || id.indexOf(q) !== -1) contains.push(o)
     if (starts.length >= max && q === "") break
   }
-  return starts.concat(contains).slice(0, max)
+  return keyed.concat(starts, contains).slice(0, max)
 }
 
 // ---- place search

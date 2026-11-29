@@ -1,4 +1,4 @@
-# World Clock for Omarchy
+# Meridian: a world clock for Omarchy
 
 A world clock for the [Omarchy](https://omarchy.org/) bar: the time in several
 cities at once, each over a strip of its daylight, and a globe to spin.
@@ -29,17 +29,17 @@ to shift every clock, the people in each city, and the globe.
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/praxis-dev/omarchy-world-clock --enable
+omarchy plugin add https://github.com/praxis-dev/omarchy-meridian --enable
 ```
 
 It can sit beside the built-in Elsewhen or replace it. To carry your cities
 over, rename the `omarchy.elsewhen` entry in `~/.config/omarchy/shell.json` to
-`praxis-dev.world-clock`; the settings are the same.
+`praxis-dev.meridian`; the settings are the same.
 
 ## Remove
 
 ```bash
-omarchy plugin remove praxis-dev.world-clock
+omarchy plugin remove praxis-dev.meridian
 ```
 
 That disables the plugin and deletes its folder; nothing else on the system is
@@ -60,10 +60,10 @@ sorts ahead of every city still on today. Rows can only be dragged in manual
 order, and sorting never changes the order you arranged.
 
 ```bash
-omarchy-shell praxis-dev.world-clock sort asc     # or desc, manual
-omarchy-shell praxis-dev.world-clock size compact # or medium, full
-omarchy-shell praxis-dev.world-clock locate on    # or off
-omarchy-shell praxis-dev.world-clock toggle
+omarchy-shell praxis-dev.meridian sort asc     # or desc, manual
+omarchy-shell praxis-dev.meridian size compact # or medium, full
+omarchy-shell praxis-dev.meridian locate on    # or off
+omarchy-shell praxis-dev.meridian toggle
 ```
 
 ## Keys

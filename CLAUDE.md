@@ -1,4 +1,4 @@
-# World Clock (Omarchy plugin `praxis-dev.world-clock`)
+# Meridian (Omarchy plugin `praxis-dev.meridian`)
 
 Public, open-source fork of Omarchy's built-in Elsewhen world clock
 (`/usr/share/omarchy/shell/plugins/panels/elsewhen`). The first commit is the
@@ -37,7 +37,7 @@ tests, and commits.
 
 ```bash
 node --test tests/ && omarchy plugin validate .
-omarchy-shell praxis-dev.world-clock sort asc && omarchy-shell praxis-dev.world-clock times
+omarchy-shell praxis-dev.meridian sort asc && omarchy-shell praxis-dev.meridian times
 ```
 
 `omarchy plugin validate` rejects the symlink in `~/.config/omarchy/plugins`;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "praxis-dev.world-clock",
-  "name": "World Clock",
+  "id": "praxis-dev.meridian",
+  "name": "Meridian",
   "version": "1.0.0",
   "author": "Igor Chesnokov",
   "license": "MIT",
@@ -13,10 +13,11 @@
     "barWidget": "Panel.qml"
   },
   "barWidget": {
-    "displayName": "World Clock",
+    "displayName": "Meridian",
     "description": "A world clock: one row per city, sortable by how far ahead each one is, and a globe.",
     "category": "Time",
     "aliases": [
+      "meridian",
       "worldclock",
       "world clock",
       "timezones",

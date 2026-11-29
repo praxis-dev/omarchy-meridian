@@ -14,8 +14,8 @@ import "Sort.js" as Sort
 // minutes to catch DST.
 Panel {
   id: root
-  moduleName: "praxis-dev.world-clock"
-  ipcTarget: "praxis-dev.world-clock"
+  moduleName: "praxis-dev.meridian"
+  ipcTarget: "praxis-dev.meridian"
   manageIpc: false
 
   // Items inside the panel's lazily built content, null until it first

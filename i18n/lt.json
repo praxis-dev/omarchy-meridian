@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Rytoj",
   "elsewhen.whereAreYou": "Kur esate?",
   "elsewhen.worldClock": "Pasaulio laikrodis",
-  "elsewhen.yesterday": "Vakar"
+  "elsewhen.yesterday": "Vakar",
+  "worldclock.addCityOrZone": "+  Pridėti miestą arba laiko juostą"
 }

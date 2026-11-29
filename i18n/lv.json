@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Rīt",
   "elsewhen.whereAreYou": "Kur esi?",
   "elsewhen.worldClock": "Pasaules pulkstenis",
-  "elsewhen.yesterday": "Vakar"
+  "elsewhen.yesterday": "Vakar",
+  "worldclock.addCityOrZone": "+  Pievienot pilsētu vai laika joslu"
 }

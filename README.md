@@ -11,6 +11,11 @@ Omarchy, with a plainer panel and a sortable list:
 - A sort toggle: your own order, earliest time of day first, or latest first
 - A 24h / AM/PM switch beside it
 - The big globe shades its night side, darkening through the twilights
+- A size switch: compact (a third of the screen), medium (two thirds) or full
+  height; a list taller than its size scrolls
+- US time zones by name: search `pst`, `mnt`, `est` or "Pacific" to add
+  Pacific Time and the others beside your cities
+- City search answers at once and offline, from a bundled list of 34,000 cities
 
 Everything else is Elsewhen's: weather, sunrise and sunset, scrubbing a strip
 to shift every clock, the people in each city, and the globe.
@@ -41,20 +46,28 @@ order, and sorting never changes the order you arranged.
 
 ```bash
 omarchy-shell praxis-dev.world-clock sort asc     # or desc, manual
+omarchy-shell praxis-dev.world-clock size compact # or medium, full
 omarchy-shell praxis-dev.world-clock toggle
 ```
 
 ## Keys
 
 `↑` `↓` pick a city, `←` `→` shift the clocks an hour, `Space` opens the globe,
-`s` sorts, `a` adds a city, `p` edits who is there, `w` sets where you are,
+`s` sorts, `z` steps the panel size, `a` adds a city, `p` edits who is there, `w` sets where you are,
 `h` returns to home, `t` flips 12/24-hour, `Alt+T` flips °F/°C, `r` refreshes.
 
 ## Network
 
 Like Elsewhen, the panel looks up city coordinates and weather from
 [Open-Meteo](https://open-meteo.com/) while it is open, and fetches a GitHub
-profile and avatar for any `@handle` you add to a city.
+profile and avatar for any `@handle` you add to a city. City search reads the
+bundled `places.json` and asks Open-Meteo only for a name it does not hold.
+
+## Data
+
+`places.json` is built by `tools/build-places.py` from the
+[GeoNames](https://www.geonames.org/) `cities15000` list, licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Development
 

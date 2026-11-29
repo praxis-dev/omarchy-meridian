@@ -28,5 +28,6 @@
   "elsewhen.tomorrow": "พรุ่งนี้",
   "elsewhen.whereAreYou": "คุณอยู่ที่ไหน?",
   "elsewhen.worldClock": "นาฬิกาโลก",
-  "elsewhen.yesterday": "เมื่อวาน"
+  "elsewhen.yesterday": "เมื่อวาน",
+  "worldclock.addCityOrZone": "+  เพิ่มเมืองหรือเขตเวลา"
 }

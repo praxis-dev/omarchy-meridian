@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "Αύριο",
   "elsewhen.whereAreYou": "Πού είσαι;",
   "elsewhen.worldClock": "Παγκόσμιο ρολόι",
-  "elsewhen.yesterday": "Χθες"
+  "elsewhen.yesterday": "Χθες",
+  "worldclock.addCityOrZone": "+  Προσθήκη πόλης ή ζώνης ώρας"
 }

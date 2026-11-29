@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Zajtra",
   "elsewhen.whereAreYou": "Kde ste?",
   "elsewhen.worldClock": "Svetové hodiny",
-  "elsewhen.yesterday": "Včera"
+  "elsewhen.yesterday": "Včera",
+  "worldclock.addCityOrZone": "+  Pridať mesto alebo časové pásmo"
 }

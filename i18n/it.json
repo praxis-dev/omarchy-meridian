@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Domani",
   "elsewhen.whereAreYou": "Dove sei?",
   "elsewhen.worldClock": "Orologio mondiale",
-  "elsewhen.yesterday": "Ieri"
+  "elsewhen.yesterday": "Ieri",
+  "worldclock.addCityOrZone": "+  Aggiungi una città o un fuso orario"
 }

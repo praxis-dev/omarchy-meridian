@@ -73,6 +73,13 @@ Panel {
 
   readonly property string sortLabel: sortMode === "asc" ? strings.t("worldclock.sortAsc")
     : sortMode === "desc" ? strings.t("worldclock.sortDesc") : strings.t("worldclock.sortManual")
+  // "compact" is a third of the screen, "medium" two thirds, "full" as tall as
+  // the rows need; past its size the list scrolls.
+  readonly property string sizeMode: Model.normalizeSize(setting("size", "full"))
+  readonly property string sizeLabel: sizeMode === "compact" ? strings.t("worldclock.sizeCompact")
+    : sizeMode === "medium" ? strings.t("worldclock.sizeMedium") : strings.t("worldclock.sizeFull")
+  function cycleSize() { persistSettings({ size: Model.nextSize(sizeMode) }) }
+
   readonly property var probeIds: needsSeed ? zoneIds.concat(Model.seedCandidateZones()) : zoneIds
 
   readonly property var formatLocale: Qt.locale(Commons.I18n.formatLocale)
@@ -596,6 +603,17 @@ Panel {
   }
 
   // ---- place search
+  // Cities come from the bundled list, at once and offline. Only a query that
+  // nothing bundled answers - no city, no zone - goes to the geocoder, so a
+  // list that is already showing never grows a moment later.
+  property var placeIndex: null
+
+  function localPlaces(text) { return Model.searchPlaces(placeIndex, text, 10) }
+
+  function answeredLocally(text) {
+    return localPlaces(text).length > 0 || Model.searchZones(allZoneOptions, text, 1).length > 0
+  }
+
   // The geocoder's places for each query, kept for the session. A query is
   // looked up once the typing pauses, one request at a time, latest wins.
   property var placeCache: ({})
@@ -603,6 +621,7 @@ Panel {
 
   function requestPlaces(text) {
     var q = Model.placeQuery(text)
+    if (answeredLocally(text)) { placeWanted = ""; placeDebounce.stop(); return }
     if (q === "" || placeCache[q] !== undefined) return
     placeWanted = q
     placeDebounce.restart()
@@ -618,13 +637,15 @@ Panel {
   }
 
   function placesFor(text) {
+    var local = localPlaces(text)
+    if (local.length > 0 || answeredLocally(text)) return local
     var q = Model.placeQuery(text)
     return q === "" ? [] : (placeCache[q] || [])
   }
 
   function placesPending(text) {
     var q = Model.placeQuery(text)
-    return q !== "" && placeCache[q] === undefined
+    return q !== "" && placeCache[q] === undefined && !answeredLocally(text)
   }
 
   // ---- processes
@@ -686,6 +707,7 @@ Panel {
   }
 
   function loadCatalog() {
+    if (placesFile.path === "") placesFile.path = String(Qt.resolvedUrl("places.json")).replace(/^file:\/\//, "")
     if (zoneCatalogText !== "" || catalogProc.running) return
     catalogProc.running = true
   }
@@ -800,6 +822,14 @@ Panel {
     stdout: StdioCollector {
       onStreamFinished: root.zoneCatalogText = text
     }
+  }
+
+  // Read when a search first opens: the list is large and most sessions never search.
+  FileView {
+    id: placesFile
+    path: ""
+    printErrors: false
+    onLoaded: root.placeIndex = Model.placeIndex(text())
   }
 
   FileView {
@@ -992,6 +1022,13 @@ Panel {
     function remove(zone: string): string { root.removeCity(zone); return Model.serializeZones(root.storedZones) }
 
     // "manual", "asc" or "desc"; anything else steps to the next one.
+    function size(mode: string): string {
+      var wanted = String(mode).toLowerCase()
+      if (Model.SIZES.indexOf(wanted) < 0) root.cycleSize()
+      else if (wanted !== root.sizeMode) root.persistSettings({ size: wanted })
+      return root.sizeMode
+    }
+
     function sort(mode: string): string {
       var wanted = String(mode).toLowerCase()
       if (Sort.MODES.indexOf(wanted) < 0) root.cycleSort()
@@ -1039,7 +1076,10 @@ Panel {
     open: root.opened
     focusTarget: panel.loadedContent
     contentWidth: panel.fittedContentWidth(Style.space(340))
-    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight, Style.space(680))
+    // The globe keeps the room it needs whatever the list's size.
+    readonly property real sizeCap: Model.sizeCap(root.sizeMode, panel.availableCardHeight)
+    contentHeight: panel.fittedContentHeight(panel.loadedContentHeight,
+      root.globeMode && sizeCap > 0 ? Math.max(sizeCap, Style.space(680)) : sizeCap)
 
     content: PanelKeyCatcher {
       id: keyCatcher
@@ -1095,6 +1135,8 @@ Panel {
           root.startAdding()
         } else if (!root.globeMode && key === "s") {
           root.cycleSort()
+        } else if (!root.globeMode && key === "z") {
+          root.cycleSize()
         } else if (!root.globeMode && key === "h") {
           root.focusOn(-1)
         } else if (!root.globeMode && key === "w") {
@@ -1176,6 +1218,8 @@ Panel {
             markerLon: root.focusLon
             onSortClicked: root.cycleSort()
             onHourClicked: root.toggleHour24()
+            sizeLabel: root.sizeLabel
+            onSizeClicked: root.cycleSize()
             onGlobeClicked: function(slow) { root.setGlobeMode(!root.globeMode, slow) }
           }
 

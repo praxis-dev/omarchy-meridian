@@ -34,5 +34,6 @@
   "elsewhen.tomorrow": "Завтра",
   "elsewhen.whereAreYou": "Де ви?",
   "elsewhen.worldClock": "Світовий годинник",
-  "elsewhen.yesterday": "Вчора"
+  "elsewhen.yesterday": "Вчора",
+  "worldclock.addCityOrZone": "+  Додати місто або часовий пояс"
 }

@@ -29,7 +29,8 @@
       "units": "",
       "globeEnabled": true,
       "smoothMotion": true,
-      "sort": "manual"
+      "sort": "manual",
+      "size": "full"
     },
     "schema": [
       {
@@ -48,6 +49,12 @@
         "type": "string",
         "label": "City order: manual (drag to arrange), asc (earliest time of day first) or desc",
         "defaultValue": "manual"
+      },
+      {
+        "key": "size",
+        "type": "string",
+        "label": "Panel height: compact (a third of the screen), medium (two thirds) or full (as tall as the list needs)",
+        "defaultValue": "full"
       },
       {
         "key": "units",

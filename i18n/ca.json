@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Demà",
   "elsewhen.whereAreYou": "On ets?",
   "elsewhen.worldClock": "Rellotge mundial",
-  "elsewhen.yesterday": "Ahir"
+  "elsewhen.yesterday": "Ahir",
+  "worldclock.addCityOrZone": "+  Afegeix una ciutat o un fus horari"
 }

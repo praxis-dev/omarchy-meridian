@@ -36,5 +36,6 @@
   "elsewhen.tomorrow": "Amárach",
   "elsewhen.whereAreYou": "Cá bhfuil tú?",
   "elsewhen.worldClock": "Clog domhanda",
-  "elsewhen.yesterday": "Inné"
+  "elsewhen.yesterday": "Inné",
+  "worldclock.addCityOrZone": "+  Cuir cathair nó crios ama leis"
 }

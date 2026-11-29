@@ -19,6 +19,8 @@ Item {
   property bool sortActive: false
   // The clock the rows are on, "24h" or "AM/PM"; a click flips it.
   property string hourLabel: ""
+  // How tall the panel may grow; a click steps to the next size.
+  property string sizeLabel: ""
   property string note: ""
 
   // 0 is the list, 1 is the globe filling the panel.
@@ -38,6 +40,7 @@ Item {
 
   signal sortClicked()
   signal hourClicked()
+  signal sizeClicked()
   signal globeClicked(bool slow)
 
   // Three turns that land on `lon`; null replays the last endpoints.
@@ -110,6 +113,21 @@ Item {
         cursorShape: Qt.PointingHandCursor
       }
       TapHandler { onTapped: hero.hourClicked() }
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      text: hero.sizeLabel
+      visible: text !== ""
+      color: sizeHover.hovered ? hero.foreground : hero.dim
+      font.family: hero.fontFamily
+      font.pixelSize: Style.font.caption
+
+      HoverHandler {
+        id: sizeHover
+        cursorShape: Qt.PointingHandCursor
+      }
+      TapHandler { onTapped: hero.sizeClicked() }
     }
 
     // Accent, so a shifted time is never taken for now.

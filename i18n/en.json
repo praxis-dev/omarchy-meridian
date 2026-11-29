@@ -31,8 +31,12 @@
   "elsewhen.whereAreYou": "Where are you?",
   "elsewhen.worldClock": "World clock",
   "elsewhen.yesterday": "Yesterday",
+  "worldclock.addCityOrZone": "+  Add a city or time zone",
   "worldclock.hour12": "AM/PM",
   "worldclock.hour24": "24h",
+  "worldclock.sizeCompact": "Compact",
+  "worldclock.sizeFull": "Full height",
+  "worldclock.sizeMedium": "Medium",
   "worldclock.sortAsc": "Earliest first",
   "worldclock.sortDesc": "Latest first",
   "worldclock.sortManual": "Manual order"

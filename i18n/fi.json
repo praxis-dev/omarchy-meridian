@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "Huomenna",
   "elsewhen.whereAreYou": "Missä olet?",
   "elsewhen.worldClock": "Maailmankello",
-  "elsewhen.yesterday": "Eilen"
+  "elsewhen.yesterday": "Eilen",
+  "worldclock.addCityOrZone": "+  Lisää kaupunki tai aikavyöhyke"
 }

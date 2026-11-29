@@ -10,6 +10,10 @@ tests, and commits.
 
 - `Header.qml` replaces `HeroTitle.qml`: sort toggle, globe icon in the corner
 - `Sort.js` — the list order; tested with `node --test`
+- `places.json` — bundled GeoNames cities (CC BY 4.0) the search reads first;
+  rebuilt with `tools/build-places.py`. The geocoder is asked only when no
+  bundled city or zone matches, so results never arrive in two steps
+- Panel size (`size` setting: compact, medium, full), stepped from the header
 - `Model.js` `NAMED_ZONES` — US zones by name ("Pacific Time"), searchable by abbreviation (pst, mnt)
 - `Panel.qml` — `storedZones` is the saved order and every edit works on it;
   `zones` is what is shown (sorted or not) and is only replaced by `resort()`

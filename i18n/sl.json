@@ -34,5 +34,6 @@
   "elsewhen.tomorrow": "Jutri",
   "elsewhen.whereAreYou": "Kje ste?",
   "elsewhen.worldClock": "Svetovna ura",
-  "elsewhen.yesterday": "Včeraj"
+  "elsewhen.yesterday": "Včeraj",
+  "worldclock.addCityOrZone": "+  Dodajte mesto ali časovni pas"
 }

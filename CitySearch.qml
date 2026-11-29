@@ -30,7 +30,7 @@ Column {
   // Zone id -> offset text; read inside a binding, so its dependencies track.
   property var offsetLabel: function(zoneId) { return "" }
   property bool loading: false
-  property string buttonText: search.strings.t("elsewhen.addCity")
+  property string buttonText: search.strings.t("worldclock.addCityOrZone")
   property string placeholderText: search.strings.t("elsewhen.searchCities")
   property string loadingText: search.strings.t("elsewhen.loadingZones")
   property real fontSize: Style.font.bodySmall

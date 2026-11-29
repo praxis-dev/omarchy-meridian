@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "Сутра",
   "elsewhen.whereAreYou": "Где сте?",
   "elsewhen.worldClock": "Светски сат",
-  "elsewhen.yesterday": "Јуче"
+  "elsewhen.yesterday": "Јуче",
+  "worldclock.addCityOrZone": "+  Додај град или временску зону"
 }

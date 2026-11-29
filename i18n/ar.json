@@ -38,5 +38,6 @@
   "elsewhen.tomorrow": "غدًا",
   "elsewhen.whereAreYou": "أين أنت؟",
   "elsewhen.worldClock": "الساعة العالمية",
-  "elsewhen.yesterday": "أمس"
+  "elsewhen.yesterday": "أمس",
+  "worldclock.addCityOrZone": "+  إضافة مدينة أو منطقة زمنية"
 }

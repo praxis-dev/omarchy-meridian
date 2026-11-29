@@ -32,5 +32,6 @@
   "elsewhen.tomorrow": "מחר",
   "elsewhen.whereAreYou": "איפה אתם?",
   "elsewhen.worldClock": "שעון עולמי",
-  "elsewhen.yesterday": "אתמול"
+  "elsewhen.yesterday": "אתמול",
+  "worldclock.addCityOrZone": "+  הוספת עיר או אזור זמן"
 }

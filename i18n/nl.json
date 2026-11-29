@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "Morgen",
   "elsewhen.whereAreYou": "Waar ben je?",
   "elsewhen.worldClock": "Wereldklok",
-  "elsewhen.yesterday": "Gisteren"
+  "elsewhen.yesterday": "Gisteren",
+  "worldclock.addCityOrZone": "+  Stad of tijdzone toevoegen"
 }

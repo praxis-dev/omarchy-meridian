@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "Holnap",
   "elsewhen.whereAreYou": "Hol vagy?",
   "elsewhen.worldClock": "Világóra",
-  "elsewhen.yesterday": "Tegnap"
+  "elsewhen.yesterday": "Tegnap",
+  "worldclock.addCityOrZone": "+  Város vagy időzóna hozzáadása"
 }

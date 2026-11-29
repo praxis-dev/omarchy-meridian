@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "Á morgun",
   "elsewhen.whereAreYou": "Hvar ertu?",
   "elsewhen.worldClock": "Heimsklukka",
-  "elsewhen.yesterday": "Í gær"
+  "elsewhen.yesterday": "Í gær",
+  "worldclock.addCityOrZone": "+  Bæta við borg eða tímabelti"
 }

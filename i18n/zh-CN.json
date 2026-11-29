@@ -28,5 +28,6 @@
   "elsewhen.tomorrow": "明天",
   "elsewhen.whereAreYou": "你在哪里？",
   "elsewhen.worldClock": "世界时钟",
-  "elsewhen.yesterday": "昨天"
+  "elsewhen.yesterday": "昨天",
+  "worldclock.addCityOrZone": "+  添加城市或时区"
 }

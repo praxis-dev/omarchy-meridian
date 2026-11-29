@@ -30,5 +30,6 @@
   "elsewhen.tomorrow": "I morgon",
   "elsewhen.whereAreYou": "Var är du?",
   "elsewhen.worldClock": "Världsklocka",
-  "elsewhen.yesterday": "I går"
+  "elsewhen.yesterday": "I går",
+  "worldclock.addCityOrZone": "+  Lägg till stad eller tidszon"
 }

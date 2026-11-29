@@ -28,5 +28,6 @@
   "elsewhen.tomorrow": "내일",
   "elsewhen.whereAreYou": "어디에 있나요?",
   "elsewhen.worldClock": "세계 시계",
-  "elsewhen.yesterday": "어제"
+  "elsewhen.yesterday": "어제",
+  "worldclock.addCityOrZone": "+  도시 또는 시간대 추가"
 }

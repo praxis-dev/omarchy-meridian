@@ -758,6 +758,81 @@ function geocodeResults(text) {
   return Array.isArray(results) ? results.slice(0, GEOCODE_COUNT) : []
 }
 
+// ---- bundled places
+// places.json, the cities the search knows without the network: { zones,
+// regions, cities: [[name, ascii or 0, zone, lat, lon, region]] }, largest
+// first. `keys` is what a query is matched against: the name in lower case,
+// without its accents where it has any.
+function placeIndex(text) {
+  var data
+  try { data = JSON.parse(text) } catch (e) { return null }
+  if (!data || !Array.isArray(data.cities) || !Array.isArray(data.zones) || !Array.isArray(data.regions)) return null
+  var keys = []
+  for (var i = 0; i < data.cities.length; i++) {
+    var c = data.cities[i]
+    keys.push(String(c[1] || c[0]).toLowerCase())
+  }
+  return { zones: data.zones, regions: data.regions, cities: data.cities, keys: keys }
+}
+
+var LOCAL_QUERY_MIN = 2
+
+// The largest cities whose name starts with the query, then those with a later
+// word that does ("york" finds New York), as picker options carrying the place.
+function searchPlaces(index, query, limit) {
+  var q = String(query || "").replace(/\s+/g, " ").trim().toLowerCase()
+  if (!index || q.length < LOCAL_QUERY_MIN) return []
+  var max = limit === undefined ? 10 : limit
+  var starts = []
+  var words = []
+  var inWord = " " + q
+  for (var i = 0; i < index.keys.length && starts.length < max; i++) {
+    var key = index.keys[i]
+    var c = index.cities[i]
+    var hit = key.indexOf(q) === 0 || (c[1] !== 0 && String(c[0]).toLowerCase().indexOf(q) === 0)
+    if (hit) starts.push(c)
+    else if (words.length < max && key.indexOf(inWord) > 0) words.push(c)
+  }
+  var out = []
+  var seen = {}
+  var found = starts.concat(words)
+  for (var j = 0; j < found.length && out.length < max; j++) {
+    var city = found[j]
+    var zone = String(index.zones[city[2]] || "")
+    var name = cleanLabel(city[0])
+    if (name === "" || !ZONE_ID.test(zone)) continue
+    var option = withPlace({ value: zone, label: name }, { lat: city[3], lon: city[4], region: index.regions[city[5]] })
+    if (option.lat === undefined) continue
+    var k = name + "\u0000" + (option.region || "") + "\u0000" + zone
+    if (seen[k]) continue
+    seen[k] = true
+    out.push(option)
+  }
+  return out
+}
+
+// ---- panel size
+// How tall the panel may grow: a third of the room on screen, two thirds, or
+// as tall as its rows need.
+var SIZES = ["compact", "medium", "full"]
+
+function normalizeSize(value) {
+  return SIZES.indexOf(value) >= 0 ? value : "full"
+}
+
+function nextSize(value) {
+  return SIZES[(SIZES.indexOf(normalizeSize(value)) + 1) % SIZES.length]
+}
+
+// The cap on the panel's height, 0 for none.
+function sizeCap(size, available) {
+  var room = Number(available) || 0
+  var mode = normalizeSize(size)
+  if (mode === "compact") return Math.round(room / 3)
+  if (mode === "medium") return Math.round(room * 2 / 3)
+  return 0
+}
+
 // Geocoder answer -> picker options carrying the place, [] when it failed.
 function placeOptions(text) {
   var results = geocodeResults(text)
@@ -1345,6 +1420,7 @@ function seedZones(home, offsets, count) {
 if (typeof module !== "undefined") {
   module.exports = {
     DEFAULT_ZONES: DEFAULT_ZONES,
+    SIZES: SIZES,
     NO_CHIP: NO_CHIP,
     SEED_CANDIDATES: SEED_CANDIDATES,
     parseZones: parseZones,
@@ -1391,6 +1467,11 @@ if (typeof module !== "undefined") {
     moveZone: moveZone,
     removeZone: removeZone,
     zoneOptions: zoneOptions,
+    placeIndex: placeIndex,
+    searchPlaces: searchPlaces,
+    normalizeSize: normalizeSize,
+    nextSize: nextSize,
+    sizeCap: sizeCap,
     searchZones: searchZones,
     moveSelection: moveSelection,
     mergeCities: mergeCities,

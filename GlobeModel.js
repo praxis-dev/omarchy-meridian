@@ -101,6 +101,65 @@ function terminator(sub, steps) {
   return out
 }
 
+// The part of the disc where the sun is more than `depression` degrees below
+// the horizon, as a screen polygon: the visible run of that circle, closed
+// along the limb on the side away from the sun. 0 is the day/night line; 6,
+// 12 and 18 are the twilights. Returns [] when none of it faces the viewer.
+function nightOutline(sub, depression, spin, viewLat, r, steps) {
+  var n = steps || 48
+  var s = project(sub.lat, sub.lon, spin, viewLat, 1)   // the sun, in screen axes
+  var sx = s.x, sy = s.y, sz = s.cosc
+  var c = -Math.sin((depression || 0) * DEG)            // night is v.s < c
+  var k = Math.sqrt(1 - c * c)
+  var h = Math.hypot(sx, sy)
+  var out = [], i, t
+
+  // Sun dead ahead or dead behind: nothing, or a circle round the centre.
+  if (h < 1e-9) {
+    if (sz > 0) return []
+    for (i = 0; i < n; i++) {
+      t = i / n * 2 * Math.PI
+      out.push({ x: r * k * Math.cos(t), y: r * k * Math.sin(t) })
+    }
+    return out
+  }
+
+  // e1 lies on the limb, e2 leans toward the viewer; both are square to the sun.
+  var e1x = -sy / h, e1y = sx / h
+  var e2x = -sz * sx / h, e2y = -sz * sy / h
+  function at(t) {
+    return { x: r * (c * sx + k * (Math.cos(t) * e1x + Math.sin(t) * e2x)),
+             y: r * (c * sy + k * (Math.cos(t) * e1y + Math.sin(t) * e2y)) }
+  }
+
+  // The circle faces the viewer where sin(t) >= q.
+  var q = -c * sz / (k * h)
+  if (q >= 1) return []
+  if (q <= -1) {
+    for (i = 0; i < n; i++) out.push(at(i / n * 2 * Math.PI))
+    return out
+  }
+  var t0 = Math.asin(q)
+  for (i = 0; i <= n; i++) out.push(at(t0 + (Math.PI - 2 * t0) * i / n))
+
+  // Back along the limb, through the point farthest from the sun.
+  function wrap(a) {
+    while (a > Math.PI) a -= 2 * Math.PI
+    while (a < -Math.PI) a += 2 * Math.PI
+    return a
+  }
+  var first = out[0], last = out[out.length - 1]
+  var aEnd = Math.atan2(last.y, last.x)
+  var far = Math.atan2(-sy, -sx)
+  var sweep = wrap(far - aEnd) + wrap(Math.atan2(first.y, first.x) - far)
+  var m = Math.max(1, Math.round(Math.abs(sweep) / 0.1))
+  for (i = 1; i < m; i++) {
+    var a = aEnd + sweep * i / m
+    out.push({ x: r * Math.cos(a), y: r * Math.sin(a) })
+  }
+  return out
+}
+
 function cross(u, v) {
   return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
 }
@@ -288,6 +347,7 @@ if (typeof module !== "undefined") {
     solarElevation: solarElevation,
     isDaylight: isDaylight,
     terminator: terminator,
+    nightOutline: nightOutline,
     declutter: declutter,
     moonPhase: moonPhase,
     moonLitOutline: moonLitOutline,

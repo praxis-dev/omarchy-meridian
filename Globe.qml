@@ -22,6 +22,11 @@ Item {
   property real moonPhase: 0.5
   // Night dots are dark so they read against the bright continents.
   readonly property color nightMarker: Util.alpha(Commons.Color.background, 0.92)
+  // One of four stacked layers over the night side; the darker theme tone,
+  // so night dims the globe on light themes too.
+  readonly property color nightShade: Util.alpha(
+    Commons.Color.background.hslLightness < foreground.hslLightness
+      ? Commons.Color.background : foreground, 0.24)
   property string fontFamily: Style.font.family
   property bool hour24: false
   property var words: null
@@ -408,13 +413,16 @@ Item {
     // The clipped continents from the last paint, reused by the label pass.
     property var landPolys: []
 
-    function paintLabels(ctx, ink) {
+    // `litOnly` leaves out names in deep night, where the land is too dark
+    // for the land ink and the sea ink already reads.
+    function paintLabels(ctx, ink, litOnly) {
       ctx.fillStyle = ink
       for (var i = 0; i < root.labels.length; i++) {
         var L = root.labels[i]
         var idx = L.index
         var city = root.allCities[idx]
         if (city === undefined) continue
+        if (litOnly && Solar.solarElevation(city[2], city[3], root.sub) < -12) continue
         var strong = root.isHome(idx) || root.isTracked(idx)
         ctx.font = (strong ? "bold " : "") + Style.font.caption
                    + "px \"" + root.fontFamily + "\""
@@ -483,6 +491,18 @@ Item {
       ctx.fill()
       canvas.landPolys = landPolys
 
+      // Night, deepening through the three twilights.
+      ctx.fillStyle = root.nightShade
+      for (var depth = 0; depth <= 18; depth += 6) {
+        var shade = Solar.nightOutline(root.sub, depth, root.spin, root.viewLat, r, 48)
+        if (shade.length < 3) continue
+        ctx.beginPath()
+        ctx.moveTo(shade[0].x, shade[0].y)
+        for (var sp = 1; sp < shade.length; sp++) ctx.lineTo(shade[sp].x, shade[sp].y)
+        ctx.closePath()
+        ctx.fill()
+      }
+
       // Day/night line.
       ctx.beginPath()
       strokePath(ctx, Solar.terminator(root.sub, 180))
@@ -534,7 +554,7 @@ Item {
 
       // ---- city names: light everywhere, then dark clipped to the land ----
       ctx.textBaseline = "middle"
-      paintLabels(ctx, root.seaInk)
+      paintLabels(ctx, root.seaInk, false)
 
       ctx.save()
       ctx.beginPath()
@@ -545,7 +565,7 @@ Item {
         ctx.closePath()
       }
       ctx.clip()
-      paintLabels(ctx, root.landInk)
+      paintLabels(ctx, root.landInk, true)
       ctx.restore()
     }
 

@@ -36,29 +36,31 @@ test("manual order is the stored list itself", () => {
   assert.equal(Sort.sorted(zones, probe, morning, "manual"), zones)
 })
 
-test("ascending runs from the earliest time of day, ties in stored order", () => {
+test("ascending starts with the city furthest ahead, ties in stored order", () => {
   assert.deepEqual(names(Sort.sorted(zones, probe, morning, "asc")),
-    ["New York", "Panama City", "London", "Yerevan", "Tokyo"])
-})
-
-test("descending runs from the latest, ties still in stored order", () => {
-  assert.deepEqual(names(Sort.sorted(zones, probe, morning, "desc")),
     ["Tokyo", "Yerevan", "London", "New York", "Panama City"])
 })
 
-test("the order is by time of day, not by date", () => {
+test("descending starts with the city furthest behind, ties still in stored order", () => {
+  assert.deepEqual(names(Sort.sorted(zones, probe, morning, "desc")),
+    ["New York", "Panama City", "London", "Yerevan", "Tokyo"])
+})
+
+test("the order is by date and time, so a city already on tomorrow stays ahead", () => {
   // 20:00 UTC: Tokyo is 05:00 tomorrow, Yerevan 00:00 tomorrow, New York 15:00 today.
   const evening = Date.UTC(2026, 10, 29, 20, 0)
   assert.deepEqual(names(Sort.sorted(zones, probe, evening, "asc")),
-    ["Yerevan", "Tokyo", "New York", "Panama City", "London"])
+    ["Tokyo", "Yerevan", "London", "New York", "Panama City"])
+  assert.deepEqual(names(Sort.sorted(zones, probe, evening, "desc")),
+    ["New York", "Panama City", "London", "Yerevan", "Tokyo"])
 })
 
 test("cities without an offset wait at the end either way", () => {
   const partial = { "Asia/Tokyo": probe["Asia/Tokyo"], "Europe/London": probe["Europe/London"] }
   assert.deepEqual(names(Sort.sorted(zones, partial, morning, "asc")),
-    ["London", "Tokyo", "Yerevan", "New York", "Panama City"])
-  assert.deepEqual(names(Sort.sorted(zones, partial, morning, "desc")),
     ["Tokyo", "London", "Yerevan", "New York", "Panama City"])
+  assert.deepEqual(names(Sort.sorted(zones, partial, morning, "desc")),
+    ["London", "Tokyo", "Yerevan", "New York", "Panama City"])
   assert.deepEqual(names(Sort.sorted(zones, {}, morning, "asc")), names(zones))
   assert.deepEqual(names(Sort.sorted(zones, null, morning, "desc")), names(zones))
 })
@@ -70,11 +72,11 @@ test("sorting copies the list and keeps its rows", () => {
   assert.ok(out.every(z => zones.indexOf(z) >= 0))
 })
 
-test("half-hour and negative offsets land inside the day", () => {
+test("offsets are read per city, and missing ones are null", () => {
   const odd = { "Asia/Kolkata": { offsetMinutes: 330 }, "Pacific/Marquesas": { offsetMinutes: -570 } }
-  assert.equal(Sort.minuteOfDay({ id: "Asia/Kolkata" }, odd, Date.UTC(2026, 0, 1, 20, 0)), 90)
-  assert.equal(Sort.minuteOfDay({ id: "Pacific/Marquesas" }, odd, Date.UTC(2026, 0, 1, 2, 0)), 990)
-  assert.equal(Sort.minuteOfDay({ id: "Nowhere/Else" }, odd, 0), null)
+  assert.equal(Sort.offsetOf({ id: "Asia/Kolkata" }, odd), 330)
+  assert.equal(Sort.offsetOf({ id: "Pacific/Marquesas" }, odd), -570)
+  assert.equal(Sort.offsetOf({ id: "Nowhere/Else" }, odd), null)
 })
 
 test("sameList compares rows and order", () => {

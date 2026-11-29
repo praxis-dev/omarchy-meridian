@@ -1,6 +1,7 @@
 // The order the list shows its cities in. "manual" is the stored order, the
-// one dragging rows arranges; "asc" and "desc" follow each city's own time of
-// day, so the markers on the daylight strips step across the list in a line.
+// one dragging rows arranges; "asc" and "desc" follow each city's date and
+// time together: "asc" starts with the city furthest ahead, the first to reach
+// each new day, and "desc" with the one furthest behind.
 
 var MODES = ["manual", "asc", "desc"]
 
@@ -13,14 +14,12 @@ function next(mode) {
   return MODES[(MODES.indexOf(normalize(mode)) + 1) % MODES.length]
 }
 
-// Minutes since the city's own midnight, or null before its offset is known.
-function minuteOfDay(zone, probe, nowMs) {
+// Minutes the city's clock runs ahead of UTC, or null before that is known.
+// Cities share one instant, so this alone orders their dates and times.
+function offsetOf(zone, probe) {
   var known = zone && probe ? probe[zone.id] : null
   var offset = known ? Number(known.offsetMinutes) : NaN
-  var now = Number(nowMs)
-  if (!isFinite(offset) || !isFinite(now)) return null
-  var minutes = (Math.floor(now / 60000) + Math.round(offset)) % 1440
-  return minutes < 0 ? minutes + 1440 : minutes
+  return isFinite(offset) ? Math.round(offset) : null
 }
 
 // `zones` itself in manual order, else a sorted copy holding the same row
@@ -31,15 +30,15 @@ function sorted(zones, probe, nowMs, mode) {
   var order = normalize(mode)
   if (order === "manual" || list.length < 2) return list
   var keyed = list.map(function(zone, index) {
-    return { zone: zone, index: index, minutes: minuteOfDay(zone, probe, nowMs) }
+    return { zone: zone, index: index, offset: offsetOf(zone, probe) }
   })
-  var sign = order === "desc" ? -1 : 1
+  var sign = order === "desc" ? 1 : -1
   keyed.sort(function(a, b) {
-    if (a.minutes === null || b.minutes === null) {
-      if (a.minutes !== b.minutes) return a.minutes === null ? 1 : -1
+    if (a.offset === null || b.offset === null) {
+      if (a.offset !== b.offset) return a.offset === null ? 1 : -1
       return a.index - b.index
     }
-    if (a.minutes !== b.minutes) return sign * (a.minutes - b.minutes)
+    if (a.offset !== b.offset) return sign * (a.offset - b.offset)
     return a.index - b.index
   })
   return keyed.map(function(entry) { return entry.zone })
@@ -59,7 +58,7 @@ if (typeof module !== "undefined") {
     MODES: MODES,
     normalize: normalize,
     next: next,
-    minuteOfDay: minuteOfDay,
+    offsetOf: offsetOf,
     sorted: sorted,
     sameList: sameList
   }

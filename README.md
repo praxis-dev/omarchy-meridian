@@ -8,7 +8,7 @@ Omarchy, with a plainer panel and a sortable list:
 
 - No title and no "It's … here" line: the panel opens straight onto the cities
 - The globe sits in the panel's top corner; click it for the big globe
-- A sort toggle: your own order, earliest time of day first, or latest first
+- A sort toggle: your own order, furthest ahead first, or furthest behind first
 - A 24h / AM/PM switch beside it
 - The big globe shades its night side, darkening through the twilights
 - A size switch: compact (a third of the screen), medium (two thirds) or full
@@ -37,11 +37,11 @@ Click the toggle at the top of the panel, or press `s`, to step through:
 | Order | Setting | What it does |
 |-------|---------|--------------|
 | Manual order | `"sort": "manual"` | The order you drag the rows into |
-| Earliest first | `"sort": "asc"` | By each city's time of day, from just after midnight |
-| Latest first | `"sort": "desc"` | The same, from just before midnight |
+| Earliest first | `"sort": "asc"` | By date and time, from the city furthest ahead (the first into each new day) |
+| Latest first | `"sort": "desc"` | The reverse, from the city furthest behind |
 
-The sort follows the time of day, not the date, so the markers on the daylight
-strips run across the list in a line. Rows can only be dragged in manual
+The sort follows the date and the time together, so a city already on tomorrow
+sorts ahead of every city still on today. Rows can only be dragged in manual
 order, and sorting never changes the order you arranged.
 
 ```bash

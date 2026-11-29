@@ -6,6 +6,7 @@ import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "GlobeModel.js" as Solar
+import "Sort.js" as Sort
 
 // A bar button that opens a panel of clocks, one row per city, and zooms into
 // a globe. QML has no Intl, so a `date` probe supplies each zone's offset and
@@ -13,8 +14,8 @@ import "GlobeModel.js" as Solar
 // minutes to catch DST.
 Panel {
   id: root
-  moduleName: "omarchy.elsewhen"
-  ipcTarget: "omarchy.elsewhen"
+  moduleName: "praxis-dev.world-clock"
+  ipcTarget: "praxis-dev.world-clock"
   manageIpc: false
 
   // Items inside the panel's lazily built content, null until it first
@@ -32,10 +33,46 @@ Panel {
 
   // ---- settings
   // `cities` once written; until then the older `zones` string.
-  readonly property var zones: Model.parseCities(setting("cities", null), setting("zones", ""))
-  readonly property var zoneIds: zones.map(function(z) { return z.id })
+  // The plugin's own catalogs, not Omarchy's: its keys can change in any update.
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  // The cities as stored, in the order dragging arranged; every edit works on these.
+  readonly property var storedZones: Model.parseCities(setting("cities", null), setting("zones", ""))
+  // "manual", or "asc"/"desc" by each city's time of day.
+  readonly property string sortMode: Sort.normalize(setting("sort", "manual"))
+  readonly property bool reorderable: sortMode === "manual"
+  // The cities as shown: `storedZones`, or a sorted copy of the same rows. Set
+  // by resort() rather than bound, so the rows are rebuilt only when the order
+  // changes and not on every tick of the clock the sort reads.
+  property var zones: []
+  readonly property var zoneIds: storedZones.map(function(z) { return z.id })
   // Never written: the first probe seeds the list around the local zone.
-  readonly property bool needsSeed: zones.length === 0
+  readonly property bool needsSeed: storedZones.length === 0
+
+  // By the real time, not a scrubbed one: rows must not move under the pointer.
+  function resort() {
+    var next = Sort.sorted(storedZones, probe, nowMs, sortMode)
+    if (!Sort.sameList(next, zones)) zones = next
+  }
+
+  onStoredZonesChanged: resort()
+  onSortModeChanged: resort()
+  onProbeChanged: resort()
+  onNowMsChanged: resort()
+
+  // A shown row's place in the stored list.
+  function storedIndex(index) {
+    return index >= 0 && index < zones.length ? storedZones.indexOf(zones[index]) : -1
+  }
+
+  function cycleSort() {
+    var next = Sort.next(sortMode)
+    cancelRowDrag()
+    persistSettings({ sort: next === "manual" ? undefined : next })
+  }
+
+  readonly property string sortLabel: sortMode === "asc" ? strings.t("worldclock.sortAsc")
+    : sortMode === "desc" ? strings.t("worldclock.sortDesc") : strings.t("worldclock.sortManual")
   readonly property var probeIds: needsSeed ? zoneIds.concat(Model.seedCandidateZones()) : zoneIds
 
   readonly property var formatLocale: Qt.locale(Commons.I18n.formatLocale)
@@ -53,15 +90,17 @@ Panel {
   // The words the model's clocks and dates read in, from the shell's language.
   readonly property var words: {
     var locale = formatLocale
+    // Read so the words follow a catalog that loads or changes.
+    var _ = strings.strings
     return {
-      t: Commons.I18n.t,
-      tn: Commons.I18n.tn,
+      t: strings.t,
+      tn: strings.tn,
       fmt: Commons.I18n.formatNumber,
       am: locale.amText,
       pm: locale.pmText,
       date: function(parts) {
         return new Date(parts.year, parts.month, parts.day, 12)
-          .toLocaleString(locale, Commons.I18n.t("elsewhen.dateFormat"))
+          .toLocaleString(locale, strings.t("elsewhen.dateFormat"))
       }
     }
   }
@@ -177,7 +216,7 @@ Panel {
   // place on another zone moves the machine's clock first, and here only moves
   // once it has: a refused change leaves everything as it was.
   function setHere(pick) {
-    var next = Model.hereAfterPick(zones, hereZone, pick, localZone)
+    var next = Model.hereAfterPick(storedZones, hereZone, pick, localZone)
     if (!next) return
     if (next.zoneChange !== "") {
       if (timezoneProc.running) return
@@ -192,7 +231,7 @@ Panel {
 
   function applyHere(next) {
     var values = { here: next.here === null ? undefined : next.here, homeCity: undefined }
-    if (next.zones && next.zones !== zones) { values.cities = Model.serializeCities(next.zones); values.zones = undefined }
+    if (next.zones && next.zones !== storedZones) { values.cities = Model.serializeCities(next.zones); values.zones = undefined }
     persistSettings(values)
     refreshFacts()
   }
@@ -227,7 +266,9 @@ Panel {
   property var rowPitches: []
   property int dragTarget: -1
 
+  // Only the manual order can be dragged: a sorted list has no place to drop into.
   function beginRowDrag(index, pitch) {
+    if (!reorderable) return
     dropAnimation.stop()
     dragIndex = index
     dragTarget = index
@@ -242,6 +283,7 @@ Panel {
   }
 
   function moveRowDrag(offset) {
+    if (dragIndex < 0) return
     dragOffset = offset
     dragTarget = Model.dragTargetFor(dragIndex, dragOffset, rowPitch, dragTarget, zones.length, rowPitches)
   }
@@ -254,8 +296,8 @@ Panel {
   }
 
   function commitRowDrag() {
-    if (dragIndex >= 0 && dragTarget >= 0 && dragTarget !== dragIndex)
-      persistSettings({ cities: Model.serializeCities(Model.moveZone(zones, dragIndex, dragTarget)), zones: undefined })
+    if (reorderable && dragIndex >= 0 && dragTarget >= 0 && dragTarget !== dragIndex)
+      persistSettings({ cities: Model.serializeCities(Model.moveZone(storedZones, dragIndex, dragTarget)), zones: undefined })
     cancelRowDrag()
   }
 
@@ -411,18 +453,6 @@ Panel {
     return ""
   }
 
-  readonly property string localTime: {
-    var here = Model.localParts(effectiveMs)
-    var text = Model.formatTime(here, hour24, words)
-    return hour24 ? text : text + " " + Model.meridiem(here, words)
-  }
-
-  // No full stop: a period hanging off the arc reads as a speck.
-  readonly property string hereLine: (homeCity !== ""
-      ? Commons.I18n.t("elsewhen.hereIn").arg(localTime).arg(homeCity)
-      : Commons.I18n.t("elsewhen.here").arg(localTime))
-    + (scrubLabel !== "" ? "  " + scrubLabel : "")
-
   // A capital's line box has empty space above it; the row's top pad drops by it.
   FontMetrics {
     id: nameFontMetrics
@@ -483,7 +513,7 @@ Panel {
   }
 
   function setZones(next) {
-    if (next === zones) return
+    if (next === storedZones) return
     persistSettings({ cities: Model.serializeCities(next), zones: undefined })
     refresh()
     refreshFacts()
@@ -492,9 +522,9 @@ Panel {
 
   // The label matters as much as the zone: many cities share one. A place from
   // the geocoder brings its coordinates, so the row never has to look itself up.
-  function addCity(id, label, place) { setZones(Model.addZone(zones, id, label || "", place)) }
-  function removeCity(id) { setZones(Model.removeZone(zones, id)) }
-  function removeCityAt(index) { setZones(Model.removeZoneAt(zones, index)) }
+  function addCity(id, label, place) { setZones(Model.addZone(storedZones, id, label || "", place)) }
+  function removeCity(id) { setZones(Model.removeZone(storedZones, id)) }
+  function removeCityAt(index) { setZones(Model.removeZoneAt(storedZones, storedIndex(index))) }
 
   function startAdding() { if (citySearch) citySearch.start() }
 
@@ -551,7 +581,7 @@ Panel {
 
   function finishPeopleEdit(index, text) {
     peopleEditIndex = -1
-    setZones(Model.setPeopleAt(zones, index, Model.parsePeople(text)))
+    setZones(Model.setPeopleAt(storedZones, storedIndex(index), Model.parsePeople(text)))
     takeKeyboardBack()
   }
 
@@ -615,7 +645,7 @@ Panel {
   }
 
   function refreshFacts() {
-    if (zones.length === 0) return
+    if (storedZones.length === 0) return
     if (geoProc.running || weatherProc.running) { factsQueued = true; return }
     var missing = factsRequest.filter(function(row) {
       var key = Model.factsKey(row)
@@ -724,7 +754,7 @@ Panel {
       spinPending = false; spinFallback.stop()
     }
   }
-  Component.onCompleted: refresh()
+  Component.onCompleted: { resort(); refresh() }
 
   Process {
     id: probeProc
@@ -811,14 +841,14 @@ Panel {
       pending = null
       if (!next) return
       if (exitCode !== 0) {
-        root.notify(Commons.I18n.t("elsewhen.timezoneFailed").arg(next.zoneChange))
+        root.notify(strings.t("elsewhen.timezoneFailed").arg(next.zoneChange))
         return
       }
       root.localZone = next.zoneChange
       root.applyHere(next)
       root.tick()
       root.refresh()
-      root.notify(Commons.I18n.t("elsewhen.timezoneChanged").arg(root.homeCity).arg(next.zoneChange))
+      root.notify(strings.t("elsewhen.timezoneChanged").arg(root.homeCity).arg(next.zoneChange))
     }
   }
 
@@ -956,18 +986,26 @@ Panel {
       return JSON.stringify(root.clockRows)
     }
     function add(zone: string, label: string): string {
-      root.setZones(Model.addZone(root.zones, zone, label))
-      return Model.serializeZones(root.zones)
+      root.setZones(Model.addZone(root.storedZones, zone, label))
+      return Model.serializeZones(root.storedZones)
     }
-    function remove(zone: string): string { root.removeCity(zone); return Model.serializeZones(root.zones) }
+    function remove(zone: string): string { root.removeCity(zone); return Model.serializeZones(root.storedZones) }
+
+    // "manual", "asc" or "desc"; anything else steps to the next one.
+    function sort(mode: string): string {
+      var wanted = String(mode).toLowerCase()
+      if (Sort.MODES.indexOf(wanted) < 0) root.cycleSort()
+      else if (wanted !== root.sortMode) root.persistSettings({ sort: wanted === "manual" ? undefined : wanted })
+      return root.sortMode
+    }
 
     // The people in a city, by its name: "Emir, @sarahdev"; "" clears them.
     function who(city: string, people: string): string {
       var name = String(city).trim().toLowerCase()
-      for (var i = 0; i < root.zones.length; i++) {
-        if (root.zones[i].label.toLowerCase() !== name) continue
-        root.setZones(Model.setPeopleAt(root.zones, i, Model.parsePeople(people)))
-        return JSON.stringify(root.zones[i].people || [])
+      for (var i = 0; i < root.storedZones.length; i++) {
+        if (root.storedZones[i].label.toLowerCase() !== name) continue
+        root.setZones(Model.setPeopleAt(root.storedZones, i, Model.parsePeople(people)))
+        return JSON.stringify(root.storedZones[i].people || [])
       }
       return "no city named " + city
     }
@@ -986,7 +1024,7 @@ Panel {
     bar: root.bar
     slotSize: Style.bar.statusSlot
     text: "󰇧"
-    tooltipText: Commons.I18n.t("elsewhen.worldClock")
+    tooltipText: strings.t("elsewhen.worldClock")
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton || buttonCode === Qt.MiddleButton) root.refresh()
       else root.toggle()
@@ -1043,8 +1081,9 @@ Panel {
       // "+" searches in either view; "j" jumps on the globe, "a" adds on the list.
       // "t" flips 24-hour and AM/PM time, like clicking a row's time, and Alt+T
       // flips Fahrenheit and Celsius, like clicking a temperature. On the list,
-      // "w" asks where you are, like clicking the header, and "p" edits who is
-      // in the picked city, like its person button.
+      // "s" steps the sort like its toggle, "w" asks where you are, "h" takes the
+      // focus back home, and "p" edits who is in the picked city, like its person
+      // button.
       onTextKey: function(text, modifiers) {
         var key = text.toLowerCase()
         if (key === "r") root.refresh()
@@ -1054,8 +1093,13 @@ Panel {
           if (globeLoader.item) globeLoader.item.startJump()
         } else if (!root.globeMode && (key === "+" || key === "a")) {
           root.startAdding()
+        } else if (!root.globeMode && key === "s") {
+          root.cycleSort()
+        } else if (!root.globeMode && key === "h") {
+          root.focusOn(-1)
         } else if (!root.globeMode && key === "w") {
-          root.startChoosingHere()
+          if (root.choosingHere) hereSearch.stop()
+          else root.startChoosingHere()
         } else if (!root.globeMode && key === "p" && root.focusIndex >= 0) {
           root.startPeopleEdit(root.focusIndex)
         }
@@ -1113,14 +1157,12 @@ Panel {
           width: scroller.width - Style.space(12)
           spacing: Style.spacing.panelGap
 
-          HeroTitle {
+          Header {
             id: hero
             width: parent.width
-            caption: root.hereLine
-            // Accent while scrubbed, so a shifted time is never taken for now.
-            captionColor: root.scrubMinutes !== 0 ? Commons.Color.accent : root.dim
-            // Away from home it brings the globe back; at home it asks where here is.
-            captionClickable: root.focusIndex >= 0 || (root.localZone !== "" && !root.globeMode)
+            sortLabel: root.sortLabel
+            sortActive: !root.reorderable
+            note: root.scrubLabel
             foreground: root.foreground
             dim: root.dim
             fontFamily: root.fontFamily
@@ -1131,11 +1173,7 @@ Panel {
             markerShown: root.focusKnown
             markerLat: root.focusLat
             markerLon: root.focusLon
-            onCaptionClicked: {
-              if (root.focusIndex >= 0) root.focusOn(-1)
-              else if (root.choosingHere) hereSearch.stop()
-              else root.startChoosingHere()
-            }
+            onSortClicked: root.cycleSort()
             onGlobeClicked: function(slow) { root.setGlobeMode(!root.globeMode, slow) }
           }
 
@@ -1150,7 +1188,7 @@ Panel {
             placesFor: function(text) { return root.placesFor(text) }
             placesPending: function(text) { return root.placesPending(text) }
             loading: root.zoneCatalogText === ""
-            placeholderText: Commons.I18n.t("elsewhen.whereAreYou")
+            placeholderText: strings.t("elsewhen.whereAreYou")
             offsetLabel: function(zoneId) { return root.utcLabelFor(zoneId) }
             foreground: root.foreground
             dim: root.dim

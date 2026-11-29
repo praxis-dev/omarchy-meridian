@@ -1,0 +1,32 @@
+{
+  "common.noMatches": "无匹配",
+  "elsewhen.addCity": "+  添加城市",
+  "elsewhen.badgeHome": "家",
+  "elsewhen.badgeTracked": "已跟踪",
+  "elsewhen.dateFormat": "MMM d'日' ddd",
+  "elsewhen.daysAhead": {
+    "other": "+%1 天"
+  },
+  "elsewhen.daysBehind": {
+    "other": "-%1 天"
+  },
+  "elsewhen.daysShort": "%1天",
+  "elsewhen.editPeople": "谁在这里",
+  "elsewhen.hoursShort": "%1小时",
+  "elsewhen.jumpToCity": "跳转至城市",
+  "elsewhen.loadingCities": "正在加载城市…",
+  "elsewhen.loadingZones": "正在加载时区…",
+  "elsewhen.minutesShort": "%1分钟",
+  "elsewhen.peoplePlaceholder": "姓名或 @github 账号，用逗号分隔",
+  "elsewhen.remove": "移除",
+  "elsewhen.searchCities": "搜索城市…",
+  "elsewhen.searchingPlaces": "正在搜索地点…",
+  "elsewhen.sunriseAt": "日出 %1",
+  "elsewhen.sunsetAt": "日落 %1",
+  "elsewhen.timezoneChanged": "现在位于 %1，时钟已设为 %2",
+  "elsewhen.timezoneFailed": "无法将时钟切换至 %1",
+  "elsewhen.tomorrow": "明天",
+  "elsewhen.whereAreYou": "你在哪里？",
+  "elsewhen.worldClock": "世界时钟",
+  "elsewhen.yesterday": "昨天"
+}

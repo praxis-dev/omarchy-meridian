@@ -1,0 +1,36 @@
+{
+  "common.noMatches": "Nicio potrivire",
+  "elsewhen.addCity": "+  Adaugă un oraș",
+  "elsewhen.badgeHome": "acasă",
+  "elsewhen.badgeTracked": "urmărit",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "few": "+%1 zile",
+    "one": "+%1 zi",
+    "other": "+%1 de zile"
+  },
+  "elsewhen.daysBehind": {
+    "few": "-%1 zile",
+    "one": "-%1 zi",
+    "other": "-%1 de zile"
+  },
+  "elsewhen.daysShort": "%1z",
+  "elsewhen.editPeople": "Cine e aici",
+  "elsewhen.hoursShort": "%1h",
+  "elsewhen.jumpToCity": "Mergi la un oraș",
+  "elsewhen.loadingCities": "Se încarcă orașele…",
+  "elsewhen.loadingZones": "Se încarcă fusele orare…",
+  "elsewhen.minutesShort": "%1min",
+  "elsewhen.peoplePlaceholder": "Nume sau @github, separate prin virgulă",
+  "elsewhen.remove": "Elimină",
+  "elsewhen.searchCities": "Caută orașe…",
+  "elsewhen.searchingPlaces": "Se caută locuri…",
+  "elsewhen.sunriseAt": "Răsărit la %1",
+  "elsewhen.sunsetAt": "Apus la %1",
+  "elsewhen.timezoneChanged": "Acum în %1, iar ceasul este pe %2",
+  "elsewhen.timezoneFailed": "Nu s-a putut muta ceasul la %1",
+  "elsewhen.tomorrow": "Mâine",
+  "elsewhen.whereAreYou": "Unde ești?",
+  "elsewhen.worldClock": "Ceas mondial",
+  "elsewhen.yesterday": "Ieri"
+}

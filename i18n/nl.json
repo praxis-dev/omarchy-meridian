@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "Geen resultaten",
+  "elsewhen.addCity": "+  Stad toevoegen",
+  "elsewhen.badgeHome": "thuis",
+  "elsewhen.badgeTracked": "gevolgd",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 dag",
+    "other": "+%1 dagen"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 dag",
+    "other": "-%1 dagen"
+  },
+  "elsewhen.daysShort": "%1d",
+  "elsewhen.editPeople": "Wie is hier",
+  "elsewhen.hoursShort": "%1u",
+  "elsewhen.jumpToCity": "Ga naar een stad",
+  "elsewhen.loadingCities": "Steden laden…",
+  "elsewhen.loadingZones": "Zones laden…",
+  "elsewhen.minutesShort": "%1m",
+  "elsewhen.peoplePlaceholder": "Namen of @github-handles, gescheiden door komma's",
+  "elsewhen.remove": "Verwijderen",
+  "elsewhen.searchCities": "Steden zoeken…",
+  "elsewhen.searchingPlaces": "Plaatsen zoeken…",
+  "elsewhen.sunriseAt": "Zonsopgang %1",
+  "elsewhen.sunsetAt": "Zonsondergang %1",
+  "elsewhen.timezoneChanged": "Nu in %1, en de klok staat op %2",
+  "elsewhen.timezoneFailed": "Kon de klok niet verzetten naar %1",
+  "elsewhen.tomorrow": "Morgen",
+  "elsewhen.whereAreYou": "Waar ben je?",
+  "elsewhen.worldClock": "Wereldklok",
+  "elsewhen.yesterday": "Gisteren"
+}

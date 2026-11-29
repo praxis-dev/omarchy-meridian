@@ -1,0 +1,40 @@
+{
+  "common.noMatches": "Gan mheaitseáil",
+  "elsewhen.addCity": "+  Cuir cathair leis",
+  "elsewhen.badgeHome": "baile",
+  "elsewhen.badgeTracked": "rianaithe",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "few": "+%1 lá",
+    "many": "+%1 lá",
+    "one": "+%1 lá",
+    "other": "+%1 lá",
+    "two": "+%1 lá"
+  },
+  "elsewhen.daysBehind": {
+    "few": "-%1 lá",
+    "many": "-%1 lá",
+    "one": "-%1 lá",
+    "other": "-%1 lá",
+    "two": "-%1 lá"
+  },
+  "elsewhen.daysShort": "%1l",
+  "elsewhen.editPeople": "Cé atá anseo",
+  "elsewhen.hoursShort": "%1u",
+  "elsewhen.jumpToCity": "Léim go cathair",
+  "elsewhen.loadingCities": "Ag luchtú cathracha…",
+  "elsewhen.loadingZones": "Ag luchtú criosanna…",
+  "elsewhen.minutesShort": "%1n",
+  "elsewhen.peoplePlaceholder": "Ainmneacha nó láimhseálacha @github, scartha le camóga",
+  "elsewhen.remove": "Bain",
+  "elsewhen.searchCities": "Cuardaigh cathracha…",
+  "elsewhen.searchingPlaces": "Ag cuardach áiteanna…",
+  "elsewhen.sunriseAt": "Éirí na gréine %1",
+  "elsewhen.sunsetAt": "Luí na gréine %1",
+  "elsewhen.timezoneChanged": "In %1 anois, agus tá an clog ar %2",
+  "elsewhen.timezoneFailed": "Níorbh fhéidir an clog a bhogadh go %1",
+  "elsewhen.tomorrow": "Amárach",
+  "elsewhen.whereAreYou": "Cá bhfuil tú?",
+  "elsewhen.worldClock": "Clog domhanda",
+  "elsewhen.yesterday": "Inné"
+}

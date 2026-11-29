@@ -12,6 +12,8 @@ import "Model.js" as Model
 Item {
   id: root
 
+  property Commons.Translations strings: Commons.Translations { directory: Qt.resolvedUrl("i18n") }
+
   property color foreground: Commons.Color.foreground
   property color dim: Qt.darker(foreground, 1.55)
   property color fainter: Qt.darker(foreground, 2.1)
@@ -224,7 +226,7 @@ Item {
   readonly property var sub: Solar.subsolarPoint(nowMs)
 
   // FileView, not XMLHttpRequest: XHR on file:// comes back empty in the shell.
-  readonly property string pluginDir: Quickshell.env("OMARCHY_PATH") + "/shell/plugins/panels/elsewhen"
+  readonly property string pluginDir: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "").replace(/\/+$/, "")
 
   // "UTC+2" or "+9h", per the panel's setting, exactly as the rows print it.
   function offsetLabelFor(zone) {
@@ -613,8 +615,8 @@ Item {
     limit: 5
     inlineResults: false
     loading: root.jumpOptions.length === 0
-    buttonText: Commons.I18n.t("elsewhen.jumpToCity")
-    loadingText: Commons.I18n.t("elsewhen.loadingCities")
+    buttonText: root.strings.t("elsewhen.jumpToCity")
+    loadingText: root.strings.t("elsewhen.loadingCities")
     offsetLabel: function(zoneId) { return Model.utcOffsetLabel(root.offsets[zoneId], root.words) }
     placesFor: function(text) { return root.placesFor(text) }
     placesPending: function(text) { return root.placesPending(text) }

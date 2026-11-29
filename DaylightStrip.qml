@@ -73,8 +73,8 @@ Item {
     var out = []
     var up = Sun.eventMark(sun.riseMinutes)
     var down = Sun.eventMark(sun.setMinutes)
-    if (up !== null) out.push({ x: up, minutes: sun.riseMinutes, rising: true, label: Commons.I18n.t("elsewhen.sunriseAt") })
-    if (down !== null) out.push({ x: down, minutes: sun.setMinutes, rising: false, label: Commons.I18n.t("elsewhen.sunsetAt") })
+    if (up !== null) out.push({ x: up, minutes: sun.riseMinutes, rising: true, label: strip.words ? strip.words.t("elsewhen.sunriseAt") : "" })
+    if (down !== null) out.push({ x: down, minutes: sun.setMinutes, rising: false, label: strip.words ? strip.words.t("elsewhen.sunsetAt") : "" })
     return out
   }
 

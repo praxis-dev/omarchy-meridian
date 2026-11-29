@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "Няма резултати",
+  "elsewhen.addCity": "+  Добави град",
+  "elsewhen.badgeHome": "дом",
+  "elsewhen.badgeTracked": "проследяван",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 ден",
+    "other": "+%1 дни"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 ден",
+    "other": "-%1 дни"
+  },
+  "elsewhen.daysShort": "%1д",
+  "elsewhen.editPeople": "Кой е тук",
+  "elsewhen.hoursShort": "%1ч",
+  "elsewhen.jumpToCity": "Премини към град",
+  "elsewhen.loadingCities": "Зареждане на градове…",
+  "elsewhen.loadingZones": "Зареждане на зони…",
+  "elsewhen.minutesShort": "%1мин",
+  "elsewhen.peoplePlaceholder": "Имена или @github потребителски имена, разделени със запетая",
+  "elsewhen.remove": "Премахни",
+  "elsewhen.searchCities": "Търси градове…",
+  "elsewhen.searchingPlaces": "Търсене на места…",
+  "elsewhen.sunriseAt": "Изгрев %1",
+  "elsewhen.sunsetAt": "Залез %1",
+  "elsewhen.timezoneChanged": "Сега в %1, а часовникът е на %2",
+  "elsewhen.timezoneFailed": "Часовникът не беше преместен на %1",
+  "elsewhen.tomorrow": "Утре",
+  "elsewhen.whereAreYou": "Къде си?",
+  "elsewhen.worldClock": "Световен часовник",
+  "elsewhen.yesterday": "Вчера"
+}

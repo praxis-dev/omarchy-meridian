@@ -1,0 +1,35 @@
+# World Clock (Omarchy plugin `praxis-dev.world-clock`)
+
+Public, open-source fork of Omarchy's built-in Elsewhen world clock
+(`/usr/share/omarchy/shell/plugins/panels/elsewhen`). The first commit is the
+unmodified upstream import, so `git diff <first-commit>` shows the whole fork.
+Keep personal details (names, email, the author's own city list) out of code,
+tests, and commits.
+
+## What differs from upstream
+
+- `Header.qml` replaces `HeroTitle.qml`: sort toggle, globe icon in the corner
+- `Sort.js` — the list order; tested with `node --test`
+- `Panel.qml` — `storedZones` is the saved order and every edit works on it;
+  `zones` is what is shown (sorted or not) and is only replaced by `resort()`
+- `i18n/` — the plugin's own catalogs, copied from Omarchy's `elsewhen.*`
+  keys; new strings are `worldclock.*`
+- Own id, IPC target, and data-file paths, so it runs beside the built-in
+
+## Rules
+
+- Every `Text` sets `textFormat: Text.PlainText`.
+- Strings go through the plugin's `Commons.Translations`, never `Commons.I18n.t`.
+- Row indexes from the list are indexes into `zones`; map them with
+  `storedIndex()` before editing `storedZones`.
+- Never edit `/usr/share/omarchy`.
+
+## Checks
+
+```bash
+node --test tests/ && omarchy plugin validate .
+omarchy-shell praxis-dev.world-clock sort asc && omarchy-shell praxis-dev.world-clock times
+```
+
+`omarchy plugin validate` rejects the symlink in `~/.config/omarchy/plugins`;
+run it on this folder.

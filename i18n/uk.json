@@ -1,0 +1,38 @@
+{
+  "common.noMatches": "Немає збігів",
+  "elsewhen.addCity": "+  Додати місто",
+  "elsewhen.badgeHome": "домашнє",
+  "elsewhen.badgeTracked": "відстежуване",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "few": "+%1 дні",
+    "many": "+%1 днів",
+    "one": "+%1 день",
+    "other": "+%1 дня"
+  },
+  "elsewhen.daysBehind": {
+    "few": "-%1 дні",
+    "many": "-%1 днів",
+    "one": "-%1 день",
+    "other": "-%1 дня"
+  },
+  "elsewhen.daysShort": "%1 дн.",
+  "elsewhen.editPeople": "Хто тут",
+  "elsewhen.hoursShort": "%1 год",
+  "elsewhen.jumpToCity": "Перейти до міста",
+  "elsewhen.loadingCities": "Завантаження міст…",
+  "elsewhen.loadingZones": "Завантаження зон…",
+  "elsewhen.minutesShort": "%1 хв",
+  "elsewhen.peoplePlaceholder": "Імена або @github-ніки, через кому",
+  "elsewhen.remove": "Видалити",
+  "elsewhen.searchCities": "Пошук міст…",
+  "elsewhen.searchingPlaces": "Пошук місць…",
+  "elsewhen.sunriseAt": "Схід сонця %1",
+  "elsewhen.sunsetAt": "Захід сонця %1",
+  "elsewhen.timezoneChanged": "Тепер у %1, на годиннику %2",
+  "elsewhen.timezoneFailed": "Не вдалося перевести годинник на %1",
+  "elsewhen.tomorrow": "Завтра",
+  "elsewhen.whereAreYou": "Де ви?",
+  "elsewhen.worldClock": "Світовий годинник",
+  "elsewhen.yesterday": "Вчора"
+}

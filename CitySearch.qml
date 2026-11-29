@@ -12,6 +12,8 @@ import "Model.js" as Model
 Column {
   id: search
 
+  property Commons.Translations strings: Commons.Translations { directory: Qt.resolvedUrl("i18n") }
+
   // [{ label, value }] from Model.zoneOptions.
   property var options: []
   property int limit: 6
@@ -28,9 +30,9 @@ Column {
   // Zone id -> offset text; read inside a binding, so its dependencies track.
   property var offsetLabel: function(zoneId) { return "" }
   property bool loading: false
-  property string buttonText: Commons.I18n.t("elsewhen.addCity")
-  property string placeholderText: Commons.I18n.t("elsewhen.searchCities")
-  property string loadingText: Commons.I18n.t("elsewhen.loadingZones")
+  property string buttonText: search.strings.t("elsewhen.addCity")
+  property string placeholderText: search.strings.t("elsewhen.searchCities")
+  property string loadingText: search.strings.t("elsewhen.loadingZones")
   property real fontSize: Style.font.bodySmall
   property color foreground: Commons.Color.foreground
   property color dim: Qt.darker(foreground, 1.55)

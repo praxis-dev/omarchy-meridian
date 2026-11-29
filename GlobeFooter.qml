@@ -7,6 +7,8 @@ import qs.Commons as Commons
 Item {
   id: root
 
+  property Commons.Translations strings: Commons.Translations { directory: Qt.resolvedUrl("i18n") }
+
   property var city: null               // [name, zone, lat, lon, rank]
   property bool daylight: false
   property string clock: ""
@@ -89,8 +91,8 @@ Item {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         textFormat: Text.PlainText
-        text: root.badge === "home" ? Commons.I18n.t("elsewhen.badgeHome")
-          : root.badge === "tracked" ? Commons.I18n.t("elsewhen.badgeTracked") : ""
+        text: root.badge === "home" ? root.strings.t("elsewhen.badgeHome")
+          : root.badge === "tracked" ? root.strings.t("elsewhen.badgeTracked") : ""
         visible: root.has && text !== ""
         color: Commons.Color.accent
         font.family: root.fontFamily

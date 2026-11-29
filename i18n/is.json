@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "Engin samsvörun",
+  "elsewhen.addCity": "+  Bæta við borg",
+  "elsewhen.badgeHome": "heima",
+  "elsewhen.badgeTracked": "fylgst með",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 dagur",
+    "other": "+%1 dagar"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 dagur",
+    "other": "-%1 dagar"
+  },
+  "elsewhen.daysShort": "%1 d",
+  "elsewhen.editPeople": "Hverjir eru hér",
+  "elsewhen.hoursShort": "%1 klst.",
+  "elsewhen.jumpToCity": "Hoppa til borgar",
+  "elsewhen.loadingCities": "Sækir borgir…",
+  "elsewhen.loadingZones": "Sækir tímabelti…",
+  "elsewhen.minutesShort": "%1 mín",
+  "elsewhen.peoplePlaceholder": "Nöfn eða @github-notandanöfn, aðskilin með kommum",
+  "elsewhen.remove": "Fjarlægja",
+  "elsewhen.searchCities": "Leita að borgum…",
+  "elsewhen.searchingPlaces": "Leita að stöðum…",
+  "elsewhen.sunriseAt": "Sólarupprás %1",
+  "elsewhen.sunsetAt": "Sólsetur %1",
+  "elsewhen.timezoneChanged": "Nú í %1 og klukkan er á %2",
+  "elsewhen.timezoneFailed": "Tókst ekki að færa klukkuna í %1",
+  "elsewhen.tomorrow": "Á morgun",
+  "elsewhen.whereAreYou": "Hvar ertu?",
+  "elsewhen.worldClock": "Heimsklukka",
+  "elsewhen.yesterday": "Í gær"
+}

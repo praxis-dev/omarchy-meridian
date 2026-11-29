@@ -1,0 +1,36 @@
+{
+  "common.noMatches": "אין התאמות",
+  "elsewhen.addCity": "+  הוספת עיר",
+  "elsewhen.badgeHome": "בית",
+  "elsewhen.badgeTracked": "במעקב",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+יום אחד",
+    "other": "+%1 ימים",
+    "two": "+יומיים"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-יום אחד",
+    "other": "-%1 ימים",
+    "two": "-יומיים"
+  },
+  "elsewhen.daysShort": "%1י",
+  "elsewhen.editPeople": "מי כאן",
+  "elsewhen.hoursShort": "%1ש",
+  "elsewhen.jumpToCity": "מעבר לעיר",
+  "elsewhen.loadingCities": "טוען ערים…",
+  "elsewhen.loadingZones": "טוען אזורי זמן…",
+  "elsewhen.minutesShort": "%1ד",
+  "elsewhen.peoplePlaceholder": "שמות או מזהי @github, מופרדים בפסיקים",
+  "elsewhen.remove": "הסרה",
+  "elsewhen.searchCities": "חיפוש ערים…",
+  "elsewhen.searchingPlaces": "מחפש מקומות…",
+  "elsewhen.sunriseAt": "זריחה %1",
+  "elsewhen.sunsetAt": "שקיעה %1",
+  "elsewhen.timezoneChanged": "כעת ב-%1, והשעון על %2",
+  "elsewhen.timezoneFailed": "לא ניתן להעביר את השעון ל-%1",
+  "elsewhen.tomorrow": "מחר",
+  "elsewhen.whereAreYou": "איפה אתם?",
+  "elsewhen.worldClock": "שעון עולמי",
+  "elsewhen.yesterday": "אתמול"
+}

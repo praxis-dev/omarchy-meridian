@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "بدون نتیجه",
+  "elsewhen.addCity": "+  افزودن شهر",
+  "elsewhen.badgeHome": "خانه",
+  "elsewhen.badgeTracked": "پیگیری‌شده",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 روز",
+    "other": "+%1 روز"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 روز",
+    "other": "-%1 روز"
+  },
+  "elsewhen.daysShort": "%1 روز",
+  "elsewhen.editPeople": "چه کسانی اینجا هستند",
+  "elsewhen.hoursShort": "%1 ساعت",
+  "elsewhen.jumpToCity": "پرش به شهر",
+  "elsewhen.loadingCities": "بارگذاری شهرها…",
+  "elsewhen.loadingZones": "بارگذاری منطقه‌های زمانی…",
+  "elsewhen.minutesShort": "%1 دقیقه",
+  "elsewhen.peoplePlaceholder": "نام‌ها یا شناسه‌های @github، جداشده با ویرگول",
+  "elsewhen.remove": "حذف",
+  "elsewhen.searchCities": "جستجوی شهر…",
+  "elsewhen.searchingPlaces": "در حال جستجوی مکان‌ها…",
+  "elsewhen.sunriseAt": "طلوع خورشید %1",
+  "elsewhen.sunsetAt": "غروب خورشید %1",
+  "elsewhen.timezoneChanged": "حالا در %1 هستید و ساعت روی %2 است",
+  "elsewhen.timezoneFailed": "انتقال ساعت به %1 ممکن نشد",
+  "elsewhen.tomorrow": "فردا",
+  "elsewhen.whereAreYou": "کجا هستید؟",
+  "elsewhen.worldClock": "ساعت جهانی",
+  "elsewhen.yesterday": "دیروز"
+}

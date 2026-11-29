@@ -102,7 +102,7 @@ Column {
     horizontalAlignment: Text.AlignHCenter
     topPadding: Style.spacing.md
     text: list.citySearch.loading ? list.citySearch.loadingText
-      : list.citySearch.searching ? I18n.t("elsewhen.searchingPlaces") : I18n.t("common.noMatches")
+      : list.citySearch.searching ? list.citySearch.strings.t("elsewhen.searchingPlaces") : list.citySearch.strings.t("common.noMatches")
     color: list.citySearch.fainter
   }
 

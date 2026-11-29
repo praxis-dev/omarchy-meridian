@@ -1,0 +1,32 @@
+{
+  "common.noMatches": "一致するものがありません",
+  "elsewhen.addCity": "+  都市を追加",
+  "elsewhen.badgeHome": "ホーム",
+  "elsewhen.badgeTracked": "追跡中",
+  "elsewhen.dateFormat": "MMM d'日' ddd",
+  "elsewhen.daysAhead": {
+    "other": "+%1日"
+  },
+  "elsewhen.daysBehind": {
+    "other": "-%1日"
+  },
+  "elsewhen.daysShort": "%1日",
+  "elsewhen.editPeople": "誰がいますか",
+  "elsewhen.hoursShort": "%1時間",
+  "elsewhen.jumpToCity": "都市へ移動",
+  "elsewhen.loadingCities": "都市を読み込み中…",
+  "elsewhen.loadingZones": "タイムゾーンを読み込み中…",
+  "elsewhen.minutesShort": "%1分",
+  "elsewhen.peoplePlaceholder": "名前または @github ハンドル、カンマ区切り",
+  "elsewhen.remove": "削除",
+  "elsewhen.searchCities": "都市を検索…",
+  "elsewhen.searchingPlaces": "場所を検索中…",
+  "elsewhen.sunriseAt": "日の出 %1",
+  "elsewhen.sunsetAt": "日の入り %1",
+  "elsewhen.timezoneChanged": "現在地が %1 になり、時計は %2 になりました",
+  "elsewhen.timezoneFailed": "時計を %1 に変更できませんでした",
+  "elsewhen.tomorrow": "明日",
+  "elsewhen.whereAreYou": "どこにいますか？",
+  "elsewhen.worldClock": "世界時計",
+  "elsewhen.yesterday": "昨日"
+}

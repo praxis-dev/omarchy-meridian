@@ -7,8 +7,8 @@ import "Model.js" as Model
 import "Greetings.js" as Greet
 
 // One city: name, weather, the people there, date (or a local greeting on
-// hover) and the time, over its daylight strip. Drag the body to reorder,
-// click it to turn the globe there. Every toggle on the row flips the setting
+// hover) and the time, over its daylight strip. Drag the body to reorder
+// while the list is in manual order, click it to turn the globe there. Every toggle on the row flips the setting
 // for the whole list.
 Rectangle {
   id: row
@@ -101,7 +101,8 @@ Rectangle {
     anchors.top: parent.top
     anchors.bottom: strip.top
     preventStealing: true
-    cursorShape: row.dragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    // A sorted list keeps its own order, so there is nothing to grab.
+    cursorShape: !row.panel.reorderable ? Qt.ArrowCursor : row.dragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
     property real pressY: 0
     property bool armed: false
@@ -259,7 +260,7 @@ Rectangle {
       font.pixelSize: Style.font.caption
       font.family: row.fontFamily
       foreground: row.foreground
-      placeholderText: Commons.I18n.t("elsewhen.peoplePlaceholder")
+      placeholderText: row.panel.words.t("elsewhen.peoplePlaceholder")
       // Focused a beat later, as the city search does: in the same pass the
       // field is not yet shown and the focus does not hold.
       onVisibleChanged: if (visible) {
@@ -368,7 +369,7 @@ Rectangle {
     color: Model.mix(Commons.Color.popups.background, row.foreground, _hot ? 0.24 : 0.14)
     borderSpec: Border.flat(Model.mix(Commons.Color.popups.background, row.foreground, _hot ? 0.65 : 0.35), Style.space(1))
     iconText: "\u00d7"
-    tooltipText: Commons.I18n.t("elsewhen.remove")
+    tooltipText: row.panel.words.t("elsewhen.remove")
     foreground: row.dim
     hoverColor: row.foreground
     fontFamily: row.fontFamily
@@ -392,7 +393,7 @@ Rectangle {
     color: Model.mix(Commons.Color.popups.background, row.foreground, _hot ? 0.24 : 0.14)
     borderSpec: Border.flat(Model.mix(Commons.Color.popups.background, row.foreground, _hot ? 0.65 : 0.35), Style.space(1))
     iconText: "\udb80\udc14"  // account-plus
-    tooltipText: Commons.I18n.t("elsewhen.editPeople")
+    tooltipText: row.panel.words.t("elsewhen.editPeople")
     foreground: row.dim
     hoverColor: row.foreground
     fontFamily: row.fontFamily

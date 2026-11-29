@@ -1,0 +1,32 @@
+{
+  "common.noMatches": "Tidak ada kecocokan",
+  "elsewhen.addCity": "+  Tambah kota",
+  "elsewhen.badgeHome": "rumah",
+  "elsewhen.badgeTracked": "dipantau",
+  "elsewhen.dateFormat": "ddd, d MMM",
+  "elsewhen.daysAhead": {
+    "other": "+%1 hari"
+  },
+  "elsewhen.daysBehind": {
+    "other": "-%1 hari"
+  },
+  "elsewhen.daysShort": "%1 hr",
+  "elsewhen.editPeople": "Siapa di sini",
+  "elsewhen.hoursShort": "%1 j",
+  "elsewhen.jumpToCity": "Lompat ke kota",
+  "elsewhen.loadingCities": "Memuat kota…",
+  "elsewhen.loadingZones": "Memuat zona…",
+  "elsewhen.minutesShort": "%1 mnt",
+  "elsewhen.peoplePlaceholder": "Nama atau akun @github, dipisahkan koma",
+  "elsewhen.remove": "Hapus",
+  "elsewhen.searchCities": "Cari kota…",
+  "elsewhen.searchingPlaces": "Mencari tempat…",
+  "elsewhen.sunriseAt": "Matahari terbit %1",
+  "elsewhen.sunsetAt": "Matahari terbenam %1",
+  "elsewhen.timezoneChanged": "Sekarang di %1, dan jam diatur ke %2",
+  "elsewhen.timezoneFailed": "Gagal memindahkan jam ke %1",
+  "elsewhen.tomorrow": "Besok",
+  "elsewhen.whereAreYou": "Di mana Anda?",
+  "elsewhen.worldClock": "Jam Dunia",
+  "elsewhen.yesterday": "Kemarin"
+}

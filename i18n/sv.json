@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "Inga träffar",
+  "elsewhen.addCity": "+  Lägg till stad",
+  "elsewhen.badgeHome": "hem",
+  "elsewhen.badgeTracked": "spårad",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 dag",
+    "other": "+%1 dagar"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 dag",
+    "other": "-%1 dagar"
+  },
+  "elsewhen.daysShort": "%1d",
+  "elsewhen.editPeople": "Vilka är här",
+  "elsewhen.hoursShort": "%1tim",
+  "elsewhen.jumpToCity": "Hoppa till en stad",
+  "elsewhen.loadingCities": "Läser in städer…",
+  "elsewhen.loadingZones": "Läser in zoner…",
+  "elsewhen.minutesShort": "%1min",
+  "elsewhen.peoplePlaceholder": "Namn eller @github-användarnamn, kommaseparerade",
+  "elsewhen.remove": "Ta bort",
+  "elsewhen.searchCities": "Sök städer…",
+  "elsewhen.searchingPlaces": "Söker platser…",
+  "elsewhen.sunriseAt": "Soluppgång %1",
+  "elsewhen.sunsetAt": "Solnedgång %1",
+  "elsewhen.timezoneChanged": "Nu i %1, och klockan är %2",
+  "elsewhen.timezoneFailed": "Kunde inte flytta klockan till %1",
+  "elsewhen.tomorrow": "I morgon",
+  "elsewhen.whereAreYou": "Var är du?",
+  "elsewhen.worldClock": "Världsklocka",
+  "elsewhen.yesterday": "I går"
+}

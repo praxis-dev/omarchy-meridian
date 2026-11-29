@@ -1,0 +1,66 @@
+# World Clock for Omarchy
+
+A world clock for the [Omarchy](https://omarchy.org/) bar: the time in several
+cities at once, each over a strip of its daylight, and a globe to spin.
+
+It is a fork of **Elsewhen** by Jason Fried, the world clock that ships with
+Omarchy, with a plainer panel and a sortable list:
+
+- No title and no "It's … here" line: the panel opens straight onto the cities
+- The globe sits in the panel's top corner; click it for the big globe
+- A sort toggle: your own order, earliest time of day first, or latest first
+
+Everything else is Elsewhen's: weather, sunrise and sunset, scrubbing a strip
+to shift every clock, the people in each city, and the globe.
+
+## Install
+
+```bash
+omarchy plugin add https://github.com/praxis-dev/omarchy-world-clock --enable
+```
+
+It can sit beside the built-in Elsewhen or replace it. To carry your cities
+over, rename the `omarchy.elsewhen` entry in `~/.config/omarchy/shell.json` to
+`praxis-dev.world-clock`; the settings are the same.
+
+## Sorting
+
+Click the toggle at the top of the panel, or press `s`, to step through:
+
+| Order | Setting | What it does |
+|-------|---------|--------------|
+| Manual order | `"sort": "manual"` | The order you drag the rows into |
+| Earliest first | `"sort": "asc"` | By each city's time of day, from just after midnight |
+| Latest first | `"sort": "desc"` | The same, from just before midnight |
+
+The sort follows the time of day, not the date, so the markers on the daylight
+strips run across the list in a line. Rows can only be dragged in manual
+order, and sorting never changes the order you arranged.
+
+```bash
+omarchy-shell praxis-dev.world-clock sort asc     # or desc, manual
+omarchy-shell praxis-dev.world-clock toggle
+```
+
+## Keys
+
+`↑` `↓` pick a city, `←` `→` shift the clocks an hour, `Space` opens the globe,
+`s` sorts, `a` adds a city, `p` edits who is there, `w` sets where you are,
+`h` returns to home, `t` flips 12/24-hour, `Alt+T` flips °F/°C, `r` refreshes.
+
+## Network
+
+Like Elsewhen, the panel looks up city coordinates and weather from
+[Open-Meteo](https://open-meteo.com/) while it is open, and fetches a GitHub
+profile and avatar for any `@handle` you add to a city.
+
+## Development
+
+```bash
+node --test tests/
+omarchy plugin validate .
+```
+
+## License
+
+MIT. Elsewhen is by Jason Fried and ships with Omarchy, both MIT.

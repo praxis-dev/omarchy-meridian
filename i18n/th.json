@@ -1,0 +1,32 @@
+{
+  "common.noMatches": "ไม่พบรายการ",
+  "elsewhen.addCity": "+  เพิ่มเมือง",
+  "elsewhen.badgeHome": "บ้าน",
+  "elsewhen.badgeTracked": "ติดตาม",
+  "elsewhen.dateFormat": "ddd d MMM",
+  "elsewhen.daysAhead": {
+    "other": "+%1 วัน"
+  },
+  "elsewhen.daysBehind": {
+    "other": "-%1 วัน"
+  },
+  "elsewhen.daysShort": "%1 วัน",
+  "elsewhen.editPeople": "ใครอยู่ที่นี่บ้าง",
+  "elsewhen.hoursShort": "%1 ชม.",
+  "elsewhen.jumpToCity": "ไปที่เมือง",
+  "elsewhen.loadingCities": "กำลังโหลดเมือง…",
+  "elsewhen.loadingZones": "กำลังโหลดเขตเวลา…",
+  "elsewhen.minutesShort": "%1 นาที",
+  "elsewhen.peoplePlaceholder": "ชื่อหรือแฮนเดิล @github คั่นด้วยจุลภาค",
+  "elsewhen.remove": "นำออก",
+  "elsewhen.searchCities": "ค้นหาเมือง…",
+  "elsewhen.searchingPlaces": "กำลังค้นหาสถานที่…",
+  "elsewhen.sunriseAt": "พระอาทิตย์ขึ้น %1",
+  "elsewhen.sunsetAt": "พระอาทิตย์ตก %1",
+  "elsewhen.timezoneChanged": "ตอนนี้อยู่ที่ %1 และนาฬิกาตั้งตาม %2",
+  "elsewhen.timezoneFailed": "ย้ายนาฬิกาไป %1 ไม่ได้",
+  "elsewhen.tomorrow": "พรุ่งนี้",
+  "elsewhen.whereAreYou": "คุณอยู่ที่ไหน?",
+  "elsewhen.worldClock": "นาฬิกาโลก",
+  "elsewhen.yesterday": "เมื่อวาน"
+}

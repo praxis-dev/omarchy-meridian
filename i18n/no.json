@@ -1,0 +1,34 @@
+{
+  "common.noMatches": "Ingen treff",
+  "elsewhen.addCity": "+  Legg til by",
+  "elsewhen.badgeHome": "hjem",
+  "elsewhen.badgeTracked": "fulgt",
+  "elsewhen.dateFormat": "ddd d. MMM",
+  "elsewhen.daysAhead": {
+    "one": "+%1 dag",
+    "other": "+%1 dager"
+  },
+  "elsewhen.daysBehind": {
+    "one": "-%1 dag",
+    "other": "-%1 dager"
+  },
+  "elsewhen.daysShort": "%1d",
+  "elsewhen.editPeople": "Hvem er her",
+  "elsewhen.hoursShort": "%1t",
+  "elsewhen.jumpToCity": "Hopp til en by",
+  "elsewhen.loadingCities": "Laster byer…",
+  "elsewhen.loadingZones": "Laster tidssoner…",
+  "elsewhen.minutesShort": "%1min",
+  "elsewhen.peoplePlaceholder": "Navn eller @github-brukernavn, atskilt med komma",
+  "elsewhen.remove": "Fjern",
+  "elsewhen.searchCities": "Søk etter byer…",
+  "elsewhen.searchingPlaces": "Søker etter steder…",
+  "elsewhen.sunriseAt": "Soloppgang %1",
+  "elsewhen.sunsetAt": "Solnedgang %1",
+  "elsewhen.timezoneChanged": "Nå i %1, og klokken er på %2",
+  "elsewhen.timezoneFailed": "Kunne ikke flytte klokken til %1",
+  "elsewhen.tomorrow": "I morgen",
+  "elsewhen.whereAreYou": "Hvor er du?",
+  "elsewhen.worldClock": "Verdensklokke",
+  "elsewhen.yesterday": "I går"
+}

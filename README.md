@@ -24,6 +24,8 @@ Omarchy, with a plainer panel and a sortable list:
 Everything else is Elsewhen's: weather, sunrise and sunset, scrubbing a strip
 to shift every clock, the people in each city, and the globe.
 
+![The panel: one row per city, each with its weather, time and daylight strip](preview.png)
+
 ## Install
 
 ```bash
@@ -33,6 +35,15 @@ omarchy plugin add https://github.com/praxis-dev/omarchy-world-clock --enable
 It can sit beside the built-in Elsewhen or replace it. To carry your cities
 over, rename the `omarchy.elsewhen` entry in `~/.config/omarchy/shell.json` to
 `praxis-dev.world-clock`; the settings are the same.
+
+## Remove
+
+```bash
+omarchy plugin remove praxis-dev.world-clock
+```
+
+That disables the plugin and deletes its folder; nothing else on the system is
+changed.
 
 ## Sorting
 

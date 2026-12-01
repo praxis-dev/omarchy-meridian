@@ -209,21 +209,16 @@ Rectangle {
 
     property real pressY: 0
     property bool armed: false
-    property int chipAtPress: Model.NO_CHIP
 
     // Measured in the Column, which does not move; the row's own frame slides
     // with the drag and would feed the offset back into itself.
     function pointerY(mouse) { return grab.mapToItem(row.parent, 0, mouse.y).y }
 
-    function finish() {
-      armed = false
-      strip.dismissUnlessChanged(chipAtPress)
-    }
+    function finish() { armed = false }
 
     onPressed: function(mouse) {
       pressY = pointerY(mouse)
       armed = false
-      chipAtPress = strip.shownChip
     }
 
     onPositionChanged: function(mouse) {
@@ -305,7 +300,7 @@ Rectangle {
         // Takes the press whole, so the row under it does not open as well.
         TapHandler {
           gesturePolicy: TapHandler.ReleaseWithinBounds
-          onTapped: { row.panel.toggleUnits(); strip.dismissChips() }
+          onTapped: row.panel.toggleUnits()
         }
       }
 
@@ -503,10 +498,10 @@ Rectangle {
         topPadding: Style.space(9)
         spacing: Style.space(8)
 
-        // One fine line in the accent color, apart from the daylight above it:
-        // solid for pre-market and the regular session, dotted after hours,
-        // with a tick where each stage starts and ends. The running stage is
-        // at full strength, the regular session next, the rest fainter.
+        // Apart from the daylight above it: pre-market a fine gold line, the
+        // regular session an accent bar a little slimmer than the daylight
+        // track, after hours a serrated accent line, with a tick where each
+        // stage starts and ends. The running stage is at full strength.
         Item {
           id: marketTrack
           width: parent.width
@@ -520,7 +515,8 @@ Rectangle {
               required property var modelData
               readonly property string kind: modelData.kind
               readonly property bool live: row.market !== null && row.market.liveStart === modelData.start
-              readonly property color ink: Util.alpha(Commons.Color.accent, live ? 1 : kind === "open" ? 0.7 : 0.4)
+              readonly property color ink: Util.alpha(kind === "pre" ? row.panel.daylightMarker : Commons.Color.accent,
+                                                      live ? 1 : kind === "post" ? 0.55 : 0.7)
               readonly property color tick: Util.alpha(Commons.Color.accent, 0.85)
               x: Math.round(parent.width * (strip.mirrored ? 1 - modelData.x1 : modelData.x0))
               width: Math.max(2, Math.round(parent.width * (modelData.x1 - modelData.x0)))
@@ -530,27 +526,35 @@ Rectangle {
                 visible: span.kind !== "post"
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: row.hairline
+                height: span.kind === "open" ? Math.max(row.hairline + 1, strip.trackHeight - Style.space(1)) : row.hairline
                 color: span.ink
                 Behavior on color { ColorAnimation { duration: Style.duration(400) } }
               }
 
-              Row {
-                id: dots
-                readonly property real dot: Math.max(1, Style.space(2))
+              // Saw teeth across the stage's height.
+              Canvas {
+                id: teeth
                 visible: span.kind === "post"
-                anchors.verticalCenter: parent.verticalCenter
-                spacing: dot
-
-                Repeater {
-                  model: span.kind === "post" ? Math.max(1, Math.floor((span.width + dots.dot) / (dots.dot * 2))) : 0
-
-                  Rectangle {
-                    width: dots.dot
-                    height: row.hairline
-                    color: span.ink
-                    Behavior on color { ColorAnimation { duration: Style.duration(400) } }
+                anchors.fill: parent
+                readonly property color ink: span.ink
+                onInkChanged: requestPaint()
+                onWidthChanged: requestPaint()
+                onPaint: {
+                  var ctx = getContext("2d")
+                  ctx.reset()
+                  if (span.kind !== "post") return
+                  var tooth = Math.max(3, Style.space(4))
+                  var top = 0.5, bottom = height - 0.5
+                  ctx.strokeStyle = teeth.ink
+                  ctx.lineWidth = row.hairline
+                  ctx.lineJoin = "miter"
+                  ctx.beginPath()
+                  ctx.moveTo(0, bottom)
+                  for (var at = 0; at < width; at += tooth) {
+                    ctx.lineTo(Math.min(width, at + tooth / 2), top)
+                    ctx.lineTo(Math.min(width, at + tooth), bottom)
                   }
+                  ctx.stroke()
                 }
               }
 
@@ -827,7 +831,7 @@ Rectangle {
       id: timeLine
       anchors.right: parent.right
       spacing: Style.spacing.xs
-      onClicked: { row.panel.toggleHour24(); strip.dismissChips() }
+      onClicked: row.panel.toggleHour24()
 
       Text {
         id: bigTime
@@ -852,7 +856,7 @@ Rectangle {
       anchors.right: parent.right
       spacing: Style.space(5)
       visible: row.ready
-      onClicked: { row.panel.toggleOffsetMode(); strip.dismissChips() }
+      onClicked: row.panel.toggleOffsetMode()
 
       Caption {
         text: row.ready ? row.rowData.abbr : ""

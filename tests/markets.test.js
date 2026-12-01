@@ -43,7 +43,7 @@ test("pre-market runs into the open", () => {
 test("the open counts down to the close, after hours to their end", () => {
   const open = Markets.status(nyse, ny(1, 12), est)
   assert.equal(open.stage, "open")
-  assert.equal(open.then, "end")
+  assert.equal(open.then, "post")
   assert.equal(open.untilMs, 4 * H)
   const post = Markets.status(nyse, ny(1, 19), est)
   assert.equal(post.stage, "post")

@@ -22,10 +22,10 @@ Omarchy, with a plainer panel and a sortable list:
 - City search answers at once and offline, from a bundled list of 34,000 cities
 - Click a city to open its card: the next clock change there, the next public
   holiday, and a checkbox for the local stock market's hours
-- Market hours, once checked, are drawn under the city's daylight strip:
-  pre-market as a fine gold line, the regular session as a slim bar in the
-  theme's accent color, after hours as a serrated line, a tick between
-  stages, the running stage brightest, with a countdown to the next stage.
+- Market hours, once checked, are drawn in grey under the city's daylight
+  strip: pre-market as a fine line, the regular session as a slim bar, after
+  hours as a serrated line, a tick between stages. The stage running now, the
+  one under the sun marker, is gold, beside its name and "Regular in 49m".
   The open card lists every stage with the time until it starts or ends
 - A named time zone (Pacific Time) has a clock change on its card and nothing
   else: no market, no holidays

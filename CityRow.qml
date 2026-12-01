@@ -13,7 +13,7 @@ import "Calendar.js" as Cal
 // while the list is in manual order, click it to turn the globe there and open
 // its card: the next clock change, the next public holiday, and a checkbox for
 // the local stock market's hours. Checked, the market's day is drawn under the
-// daylight strip as a fine accent line with a countdown to its next stage, on the shut row too.
+// daylight strip in grey, the running stage in gold, with a countdown to its next stage, on the shut row too.
 // A named time zone's card has the clock change alone. Every other toggle on
 // the row flips the setting for the whole list.
 Rectangle {
@@ -110,15 +110,14 @@ Rectangle {
     return t("worldclock.stageClosed")
   }
 
-  // "opens in 1h 43m": the next boundary of the market's day.
+  // "Regular in 1h 43m": the stage that comes next, and how soon. Beside the
+  // running stage's name it says what the gold segment turns into.
   function boundaryText(m) {
     if (!m || m.untilMs < 0) return ""
     var t = panel.words.t
-    var left = Markets.countdown(m.untilMs, panel.words)
-    if (m.then === "open") return t("worldclock.opensIn").arg(left)
-    if (m.then === "pre") return t("worldclock.preIn").arg(left)
-    if (m.then === "post") return t("worldclock.postIn").arg(left)
-    return t(m.stage === "open" ? "worldclock.closesIn" : "worldclock.endsIn").arg(left)
+    var name = m.then === "end" ? t("worldclock.stageEnd")
+      : m.then === "open" ? t("worldclock.stageRegular") : stageName(m.then)
+    return t("worldclock.stageIn").arg(name).arg(Markets.countdown(m.untilMs, panel.words))
   }
 
   // The card's two calendar lines, each a statement and its date.
@@ -498,10 +497,10 @@ Rectangle {
         topPadding: Style.space(9)
         spacing: Style.space(8)
 
-        // Apart from the daylight above it: pre-market a fine gold line, the
-        // regular session an accent bar a little slimmer than the daylight
-        // track, after hours a serrated accent line, with a tick where each
-        // stage starts and ends. The running stage is at full strength.
+        // The market's day in grey: pre-market a fine line, the regular session
+        // a bar a little slimmer than the daylight track, after hours a
+        // serrated line, with a tick where each stage starts and ends. The
+        // stage the sun above stands over, the one running now, is gold.
         Item {
           id: marketTrack
           width: parent.width
@@ -515,9 +514,8 @@ Rectangle {
               required property var modelData
               readonly property string kind: modelData.kind
               readonly property bool live: row.market !== null && row.market.liveStart === modelData.start
-              readonly property color ink: Util.alpha(kind === "pre" ? row.panel.daylightMarker : Commons.Color.accent,
-                                                      live ? 1 : kind === "post" ? 0.55 : 0.7)
-              readonly property color tick: Util.alpha(Commons.Color.accent, 0.85)
+              readonly property color ink: live ? row.panel.daylightMarker : Util.alpha(row.foreground, 0.4)
+              readonly property color tick: Util.alpha(row.foreground, 0.5)
               x: Math.round(parent.width * (strip.mirrored ? 1 - modelData.x1 : modelData.x0))
               width: Math.max(2, Math.round(parent.width * (modelData.x1 - modelData.x0)))
               height: parent.height
@@ -526,7 +524,10 @@ Rectangle {
                 visible: span.kind !== "post"
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: span.kind === "open" ? Math.max(row.hairline + 1, strip.trackHeight - Style.space(1)) : row.hairline
+                // A hairline falls between pixels on a scaled screen and washes
+                // out, so the fine line is half as thick again.
+                height: span.kind === "open" ? Math.max(row.hairline + 1, strip.trackHeight - Style.space(1))
+                                             : Math.max(1, Style.space(1.5))
                 color: span.ink
                 Behavior on color { ColorAnimation { duration: Style.duration(400) } }
               }
@@ -578,17 +579,12 @@ Rectangle {
             clip: true
 
             Caption {
-              text: row.exchange ? row.exchange.name : ""
-              color: row.fainter
-              font.letterSpacing: Style.space(0.3)
-            }
-
-            Caption {
               id: stageLabel
               text: !row.market ? ""
                 : row.market.holiday !== "" ? row.panel.words.t("worldclock.closedFor").arg(row.market.holiday)
                 : row.stageName(row.market.stage)
-              color: row.market && row.market.liveStart >= 0 ? row.foreground : row.dim
+              color: row.market && row.market.liveStart >= 0 ? row.panel.daylightMarker : row.dim
+              Behavior on color { ColorAnimation { duration: Style.duration(400) } }
             }
 
             // A public holiday the exchange may or may not keep.
@@ -680,14 +676,12 @@ Rectangle {
               Behavior on color { ColorAnimation { duration: Style.duration(160) } }
             }
 
-            // Named here until the market line above takes it over.
             Caption {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               text: row.exchange ? row.exchange.name : ""
               color: row.fainter
               font.letterSpacing: Style.space(0.3)
-              opacity: 1 - row.marketReveal
             }
 
             HoverHandler {
@@ -731,7 +725,7 @@ Rectangle {
                     width: Style.space(5)
                     height: width
                     radius: width / 2
-                    color: Commons.Color.accent
+                    color: row.panel.daylightMarker
                     opacity: stageRow.phase === "live" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Style.duration(400) } }
                   }

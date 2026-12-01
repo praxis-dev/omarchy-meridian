@@ -252,7 +252,7 @@ function dateAt(clock, ms) {
 //   stage    "pre", "open", "post", "break" (lunch) or "closed"
 //   liveStart the running session's start, or -1
 //   untilMs  to the next boundary, and `then` what begins there: a session
-//            kind, or "end" when the running session just ends
+//            kind, or "end" when the running session ends with nothing after it
 //   holiday  the holiday it is shut for today, or ""
 //   notice   a public holiday today that it may or may not keep, or "";
 //            `publicHolidays` is its country's { date: name }
@@ -280,7 +280,7 @@ function status(exchange, nowMs, clock, publicHolidays) {
   var untilMs = -1, then = ""
   if (current) {
     untilMs = current.end - now
-    then = current.kind !== "open" && next && next.start === current.end ? next.kind : "end"
+    then = next && next.start === current.end ? next.kind : "end"
   } else if (next) {
     untilMs = next.start - now
     then = next.kind

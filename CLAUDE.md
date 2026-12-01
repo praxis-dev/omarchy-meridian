@@ -9,7 +9,7 @@ tests, and commits.
 ## What differs from upstream
 
 - `Header.qml` replaces `HeroTitle.qml`: sort toggle, globe icon in the corner
-- `Sort.js` — the list order; tested with `node --test`
+- `Sort.js` — the list order; tested with `node --test`, as are `Markets.js` and `Calendar.js`
 - `places.json` — bundled GeoNames cities (CC BY 4.0) the search reads first;
   rebuilt with `tools/build-places.py`. The geocoder is asked only when no
   bundled city or zone matches, so results never arrive in two steps
@@ -18,6 +18,13 @@ tests, and commits.
   which is also the header's selector; `ensureLocated()` adds the row
   when missing, `setZones()` clears the setting when that row is removed
 - `Model.js` `NAMED_ZONES` — US zones by name ("Pacific Time"), searchable by abbreviation (pst, mnt)
+- The card: a click on a row opens it (`expandedKey` in `Panel.qml`, one at a
+  time). `Markets.js` holds the exchange table, the US market's holiday rules
+  and the stage countdowns; `Calendar.js` reads clock changes from `zdump` and
+  public holidays from Nager.Date. A city's `market: true` shows its market
+  line. Rows that are `Model.isNamedZone` get neither market nor holidays
+- Storing `market` rebuilds the rows, so `marketFlip` tells the rebuilt row to
+  animate the change (`flipHold` in `CityRow.qml`)
 - `Panel.qml` — `storedZones` is the saved order and every edit works on it;
   `zones` is what is shown (sorted or not) and is only replaced by `resort()`
 - `i18n/` — the plugin's own catalogs, copied from Omarchy's `elsewhen.*`

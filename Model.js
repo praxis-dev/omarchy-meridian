@@ -106,6 +106,7 @@ function parseCities(cities, legacyZones) {
     var entry = withPlace({ label: label === "" ? labelForZoneId(id) : label, id: id }, c)
     var people = Array.isArray(c.people) ? cleanPeople(c.people) : []
     if (people.length > 0) entry.people = people
+    if (c.market === true) entry.market = true
     out.push(entry)
   }
   return out
@@ -118,6 +119,7 @@ function serializeCities(zones) {
     if (!z || !z.id) continue
     var entry = withPlace({ name: z.label || labelForZoneId(z.id), zone: z.id }, z)
     if (z.people && z.people.length > 0) entry.people = z.people.slice()
+    if (z.market === true) entry.market = true
     out.push(entry)
   }
   return out
@@ -516,6 +518,18 @@ function setPeopleAt(zones, index, people) {
   return out
 }
 
+// The row at `index` with its market hours shown or not, or the same array
+// when nothing changes.
+function setMarketAt(zones, index, on) {
+  if (index < 0 || index >= zones.length || (zones[index].market === true) === (on === true)) return zones
+  var row = Object.assign({}, zones[index])
+  if (on === true) row.market = true
+  else delete row.market
+  var out = zones.slice()
+  out[index] = row
+  return out
+}
+
 // argv that refreshes each handle's cached profile when missing or a week old,
 // and its avatar along with it or whenever the avatar is missing, then prints
 // one JSON line per handle it has a profile for. Handles are arguments, never
@@ -662,6 +676,14 @@ var NAMED_ZONES = [
   { label: "Alaska Time", id: "America/Anchorage", keys: ["akt", "akst", "akdt"], lat: 61.22, lon: -149.9 },
   { label: "Hawaii Time", id: "Pacific/Honolulu", keys: ["ht", "hst"], lat: 21.31, lon: -157.86 }
 ]
+
+// Whether a row is one of those zones rather than a city: a zone has a clock
+// but no stock exchange and no public holidays of its own.
+function isNamedZone(row) {
+  for (var i = 0; i < NAMED_ZONES.length; i++)
+    if (row && NAMED_ZONES[i].id === row.id && NAMED_ZONES[i].label === row.label) return true
+  return false
+}
 
 // `timedatectl list-timezones` plus CITY_ALIASES and NAMED_ZONES -> picker
 // options, minus `existing`.
@@ -1441,6 +1463,8 @@ if (typeof module !== "undefined") {
     initialOf: initialOf,
     handlesIn: handlesIn,
     setPeopleAt: setPeopleAt,
+    setMarketAt: setMarketAt,
+    isNamedZone: isNamedZone,
     profilesCommand: profilesCommand,
     parseProfiles: parseProfiles,
     placeQuery: placeQuery,

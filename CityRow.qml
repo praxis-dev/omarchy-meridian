@@ -5,11 +5,17 @@ import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
 import "Greetings.js" as Greet
+import "Markets.js" as Markets
+import "Calendar.js" as Cal
 
 // One city: name, weather, the people there, date (or a local greeting on
 // hover) and the time, over its daylight strip. Drag the body to reorder
-// while the list is in manual order, click it to turn the globe there. Every toggle on the row flips the setting
-// for the whole list.
+// while the list is in manual order, click it to turn the globe there and open
+// its card: the next clock change, the next public holiday, and a checkbox for
+// the local stock market's hours. Checked, the market's day is drawn under the
+// daylight strip with a countdown to its next stage, on the shut row too.
+// A named time zone's card has the clock change alone. Every other toggle on
+// the row flips the setting for the whole list.
 Rectangle {
   id: row
 
@@ -50,11 +56,93 @@ Rectangle {
 
   readonly property int pad: Style.space(15)
   readonly property int stripGap: Style.space(9)
+  readonly property real hairline: Math.max(1, Style.space(1))
+
+  // ---- the card
+  readonly property string key: Model.factsKey(modelData)
+  readonly property bool expanded: panel.expandedKey === key
+  // 0 shut, 1 open: the card's height and opacity both ride on it.
+  property real openness: expanded ? 1 : 0
+  Behavior on openness { NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutQuart } }
+
+  // A zone row has a clock and nothing else.
+  readonly property bool zoneRow: Model.isNamedZone(modelData)
+  readonly property var exchange: zoneRow ? null : Markets.forZone(modelData.id)
+  readonly property bool marketOn: exchange !== null && modelData.market === true
+  // Storing the flag rebuilds this row, so the new one starts from the old
+  // state for a moment (see Component.onCompleted) and plays the change.
+  property bool flipHold: false
+  property real marketReveal: marketOn !== flipHold ? 1 : 0
+  Behavior on marketReveal {
+    id: marketEase
+    NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutQuart }
+  }
+  Component.onCompleted: {
+    if (panel.marketFlip !== key) return
+    panel.marketFlip = ""
+    marketEase.enabled = false
+    flipHold = true
+    marketEase.enabled = true
+    flipHold = false
+  }
+
+  readonly property var exchangeClock: exchange ? panel.clockFor(exchange.zone) : null
+  readonly property bool marketShown: ready && exchangeClock !== null && marketReveal > 0
+  readonly property var market: marketShown
+    ? Markets.status(exchange, panel.effectiveMs, exchangeClock, panel.holidays[exchange.country]) : null
+  readonly property int stageCount: market ? market.stages.length : 0
+  // The city's midnight: it moves once a day, and the market's spans with it.
+  readonly property double dayStartMs: ready ? Markets.midnightMs(panel.effectiveMs, rowData.offsetMinutes) : 0
+  readonly property var marketSpans: marketShown ? Markets.spans(exchange, dayStartMs, exchangeClock) : []
+
+  // The city's own date decides its holidays; a zone row has none.
+  readonly property string country: zoneRow ? "" : panel.countryOf(modelData.id)
+  readonly property string today: ready ? Cal.dateKey(Model.zoneParts(panel.effectiveMs, rowData.offsetMinutes)) : ""
+  readonly property var holidayInfo: Cal.holidaysAround(country === "" ? null : panel.holidays[country], today)
+  readonly property var clockChange: openness > 0 ? Cal.nextChange(panel.transitions[modelData.id], panel.nowMs) : null
+
+  function stageName(kind) {
+    var t = panel.words.t
+    if (kind === "pre") return t("worldclock.stagePre")
+    if (kind === "open") return t("worldclock.stageOpen")
+    if (kind === "post") return t("worldclock.stagePost")
+    if (kind === "break") return t("worldclock.stageBreak")
+    return t("worldclock.stageClosed")
+  }
+
+  // "opens in 1h 43m": the next boundary of the market's day.
+  function boundaryText(m) {
+    if (!m || m.untilMs < 0) return ""
+    var t = panel.words.t
+    var left = Markets.countdown(m.untilMs, panel.words)
+    if (m.then === "open") return t("worldclock.opensIn").arg(left)
+    if (m.then === "pre") return t("worldclock.preIn").arg(left)
+    if (m.then === "post") return t("worldclock.postIn").arg(left)
+    return t(m.stage === "open" ? "worldclock.closesIn" : "worldclock.endsIn").arg(left)
+  }
+
+  // The card's two calendar lines, each a statement and its date.
+  function clockChangeLine(change) {
+    var t = panel.words.t
+    if (!ready) return { left: "", right: "" }
+    if (!change) return { left: t("worldclock.noClockChange"), right: "" }
+    var by = Model.formatScrubDelta(Math.abs(change.minutes), panel.words).slice(1)
+    return { left: t(change.minutes > 0 ? "worldclock.clocksForward" : "worldclock.clocksBack").arg(by),
+             right: Model.formatDate(Model.zoneParts(change.at, change.to), panel.words) }
+  }
+
+  function holidayLine(info) {
+    if (zoneRow) return { left: "", right: "" }
+    if (info.today !== "") return { left: info.today, right: panel.words.t("worldclock.today") }
+    if (!info.next) return { left: "", right: "" }
+    return { left: info.next.name, right: panel.words.date(info.next) }
+  }
 
   width: parent.width
   // The top pad is measured to the cap height, not the line box, so the row
   // looks as tall above the name as below the strip.
-  implicitHeight: (pad - panel.capGap) + rowLabels.implicitHeight + stripGap + strip.trackHeight + pad
+  readonly property real baseHeight: (pad - panel.capGap) + rowLabels.implicitHeight + stripGap + strip.trackHeight + pad
+  implicitHeight: baseHeight + marketWrap.height + cardWrap.height
   radius: Style.cornerRadius
   // Opaque: knocked-aside rows pass over one another and over the globe.
   // Hover lifts a row from its own time of day. The picked city takes the
@@ -117,7 +205,7 @@ Rectangle {
     anchors.bottom: strip.top
     preventStealing: true
     // A sorted list keeps its own order, so there is nothing to grab.
-    cursorShape: !row.panel.reorderable ? Qt.ArrowCursor : row.dragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    cursorShape: !row.panel.reorderable ? Qt.PointingHandCursor : row.dragged ? Qt.ClosedHandCursor : Qt.OpenHandCursor
 
     property real pressY: 0
     property bool armed: false
@@ -151,7 +239,7 @@ Rectangle {
 
     onReleased: {
       if (armed) row.panel.releaseRowDrag()
-      else row.panel.focusOn(row.index)
+      else { row.panel.focusOn(row.index); row.panel.toggleExpanded(row.index) }
       finish()
     }
     onCanceled: {
@@ -214,7 +302,11 @@ Rectangle {
           id: tempHover
           cursorShape: Qt.PointingHandCursor
         }
-        TapHandler { onTapped: { row.panel.toggleUnits(); strip.dismissChips() } }
+        // Takes the press whole, so the row under it does not open as well.
+        TapHandler {
+          gesturePolicy: TapHandler.ReleaseWithinBounds
+          onTapped: { row.panel.toggleUnits(); strip.dismissChips() }
+        }
       }
 
       Caption {
@@ -319,6 +411,20 @@ Rectangle {
           text: row.ready ? row.rowData.dayLabel : ""
           visible: text !== ""
         }
+
+        // A public holiday there today, said on the shut row too.
+        Caption {
+          text: "\u00b7"
+          visible: row.holidayInfo.today !== ""
+          color: row.fainter
+        }
+
+        Caption {
+          text: row.holidayInfo.today
+          visible: text !== ""
+          width: Math.min(implicitWidth, Math.max(0, rowLabels.width - x))
+          elide: Text.ElideRight
+        }
       }
 
       Row {
@@ -349,8 +455,8 @@ Rectangle {
     anchors.right: parent.right
     anchors.leftMargin: Style.spacing.rowPaddingX
     anchors.rightMargin: Style.spacing.rowPaddingX
-    anchors.verticalCenter: parent.bottom
-    anchors.verticalCenterOffset: -(row.pad + trackHeight / 2)
+    anchors.verticalCenter: parent.top
+    anchors.verticalCenterOffset: row.baseHeight - row.pad - trackHeight / 2
 
     ready: row.ready
     offsetMinutes: row.ready ? row.rowData.offsetMinutes : 0
@@ -371,6 +477,294 @@ Rectangle {
     onScrubMoved: function(fraction) { row.panel.scrubTo(row.rowData, fraction) }
     onScrubEnded: row.panel.endScrub()
     onMoonShowRequested: row.panel.startMoonShow()
+  }
+
+  // ---- below the strip: the market's day, then the card
+  Column {
+    id: extras
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.leftMargin: Style.spacing.rowPaddingX
+    anchors.rightMargin: Style.spacing.rowPaddingX
+    y: row.baseHeight - row.pad
+
+    // The market's day on the strip's own scale, and where it stands.
+    Item {
+      id: marketWrap
+      width: parent.width
+      height: marketLine.implicitHeight * row.marketReveal
+      opacity: row.marketReveal
+      visible: row.marketReveal > 0
+      clip: true
+
+      Column {
+        id: marketLine
+        width: parent.width
+        topPadding: Style.space(9)
+        spacing: Style.space(8)
+
+        // The regular session is a bar, pre-market a hairline and after hours
+        // a dotted one; whichever is running turns gold.
+        Item {
+          width: parent.width
+          height: strip.trackHeight
+
+          Repeater {
+            model: row.marketSpans
+
+            Item {
+              id: span
+              required property var modelData
+              readonly property string kind: modelData.kind
+              readonly property bool live: row.market !== null && row.market.liveStart === modelData.start
+              readonly property color ink: live ? row.panel.daylightMarker
+                : Util.alpha(row.foreground, kind === "open" ? 0.55 : 0.42)
+              x: parent.width * (strip.mirrored ? 1 - modelData.x1 : modelData.x0)
+              width: Math.max(2, parent.width * (modelData.x1 - modelData.x0))
+              height: parent.height
+
+              Rectangle {
+                visible: span.kind === "open"
+                anchors.fill: parent
+                radius: height / 2
+                color: span.ink
+                Behavior on color { ColorAnimation { duration: Style.duration(400) } }
+              }
+
+              Rectangle {
+                visible: span.kind === "pre"
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                height: row.hairline
+                color: span.ink
+                Behavior on color { ColorAnimation { duration: Style.duration(400) } }
+              }
+
+              Row {
+                id: dots
+                readonly property real dot: Math.max(1, Style.space(2))
+                visible: span.kind === "post"
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: dot
+
+                Repeater {
+                  model: span.kind === "post" ? Math.max(1, Math.floor((span.width + dots.dot) / (dots.dot * 2))) : 0
+
+                  Rectangle {
+                    width: dots.dot
+                    height: row.hairline
+                    color: span.ink
+                    Behavior on color { ColorAnimation { duration: Style.duration(400) } }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        Item {
+          width: parent.width
+          implicitHeight: stageLabel.implicitHeight
+
+          Row {
+            anchors.left: parent.left
+            anchors.right: boundary.left
+            anchors.rightMargin: Style.spacing.md
+            spacing: Style.space(8)
+            clip: true
+
+            Caption {
+              text: row.exchange ? row.exchange.name : ""
+              color: row.fainter
+              font.letterSpacing: Style.space(0.3)
+            }
+
+            Caption {
+              id: stageLabel
+              text: !row.market ? ""
+                : row.market.holiday !== "" ? row.panel.words.t("worldclock.closedFor").arg(row.market.holiday)
+                : row.stageName(row.market.stage)
+              color: row.market && row.market.liveStart >= 0 ? row.foreground : row.dim
+            }
+
+            // A public holiday the exchange may or may not keep.
+            Caption {
+              text: row.market && row.market.notice !== "" ? row.panel.words.t("worldclock.marketHoliday") : ""
+              visible: text !== ""
+              color: row.fainter
+            }
+          }
+
+          Caption {
+            id: boundary
+            anchors.right: parent.right
+            text: row.boundaryText(row.market)
+          }
+        }
+      }
+    }
+
+    Item {
+      id: cardWrap
+      width: parent.width
+      height: card.implicitHeight * row.openness
+      opacity: row.openness
+      visible: row.openness > 0
+      clip: true
+
+      Column {
+        id: card
+        width: parent.width
+        topPadding: Style.space(13)
+        spacing: Style.space(9)
+
+        Rectangle {
+          width: parent.width
+          height: row.hairline
+          color: Util.alpha(row.foreground, 0.09)
+        }
+
+        FactLine { fact: row.clockChangeLine(row.clockChange) }
+        FactLine { fact: row.holidayLine(row.holidayInfo) }
+
+        Caption {
+          text: row.panel.words.t("worldclock.marketNone")
+          visible: !row.zoneRow && row.exchange === null
+          color: row.fainter
+        }
+
+        Column {
+          width: parent.width
+          visible: row.exchange !== null
+
+          // The checkbox: a fine square that fills from its center.
+          Item {
+            width: parent.width
+            implicitHeight: toggleLabel.implicitHeight + Style.space(6)
+
+            readonly property bool lit: toggleHover.hovered || row.marketOn
+
+            Rectangle {
+              id: box
+              anchors.verticalCenter: parent.verticalCenter
+              width: Style.space(11)
+              height: width
+              radius: Style.space(2)
+              color: "transparent"
+              border.width: row.hairline
+              border.color: parent.lit ? row.foreground : row.dim
+              Behavior on border.color { ColorAnimation { duration: Style.duration(160) } }
+
+              Rectangle {
+                anchors.centerIn: parent
+                width: parent.width - Style.space(6)
+                height: width
+                radius: Style.space(1)
+                color: row.foreground
+                scale: row.marketReveal
+                opacity: row.marketReveal
+              }
+            }
+
+            Caption {
+              id: toggleLabel
+              anchors.left: box.right
+              anchors.leftMargin: Style.space(9)
+              anchors.verticalCenter: parent.verticalCenter
+              text: row.panel.words.t("worldclock.marketHours")
+              color: parent.lit ? row.foreground : row.dim
+              Behavior on color { ColorAnimation { duration: Style.duration(160) } }
+            }
+
+            // Named here until the market line above takes it over.
+            Caption {
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              text: row.exchange ? row.exchange.name : ""
+              color: row.fainter
+              font.letterSpacing: Style.space(0.3)
+              opacity: 1 - row.marketReveal
+            }
+
+            HoverHandler {
+              id: toggleHover
+              cursorShape: Qt.PointingHandCursor
+            }
+            TapHandler {
+              gesturePolicy: TapHandler.ReleaseWithinBounds
+              onTapped: row.panel.toggleMarketAt(row.index)
+            }
+          }
+
+          // Each stage of the trading day in play, in the city's own time.
+          Item {
+            width: parent.width
+            height: stageTable.implicitHeight * row.marketReveal
+            opacity: row.marketReveal
+            visible: row.marketReveal > 0
+            clip: true
+
+            Column {
+              id: stageTable
+              width: parent.width
+              topPadding: Style.space(7)
+              spacing: Style.space(5)
+
+              Repeater {
+                model: row.stageCount
+
+                Item {
+                  id: stageRow
+                  required property int index
+                  readonly property var stage: row.market && row.market.stages[index] ? row.market.stages[index] : null
+                  readonly property string phase: stage ? stage.state : ""
+                  readonly property color ink: phase === "live" ? row.foreground : phase === "done" ? row.fainter : row.dim
+                  width: stageTable.width
+                  implicitHeight: stageTitle.implicitHeight
+
+                  Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Style.space(5)
+                    height: width
+                    radius: width / 2
+                    color: row.panel.daylightMarker
+                    opacity: stageRow.phase === "live" ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: Style.duration(400) } }
+                  }
+
+                  Caption {
+                    id: stageTitle
+                    x: Style.space(13)
+                    text: !stageRow.stage ? ""
+                      : stageRow.stage.kind === "open" ? row.panel.words.t("worldclock.stageRegular")
+                      : row.stageName(stageRow.stage.kind)
+                    color: stageRow.ink
+                  }
+
+                  Caption {
+                    x: Style.space(101)
+                    text: !stageRow.stage || !row.ready ? ""
+                      : Model.formatMinuteOfDay(Markets.minuteOfDay(stageRow.stage.start, row.rowData.offsetMinutes), row.panel.hour24, row.panel.words)
+                        + "\u2013"
+                        + Model.formatMinuteOfDay(Markets.minuteOfDay(stageRow.stage.end, row.rowData.offsetMinutes), row.panel.hour24, row.panel.words)
+                    color: stageRow.phase === "done" ? row.fainter : row.dim
+                  }
+
+                  Caption {
+                    anchors.right: parent.right
+                    text: !stageRow.stage ? ""
+                      : stageRow.phase === "live" ? row.panel.words.t("worldclock.left").arg(Markets.countdown(stageRow.stage.ms, row.panel.words))
+                      : stageRow.phase === "next" ? row.panel.words.t("worldclock.startsIn").arg(Markets.countdown(stageRow.stage.ms, row.panel.words))
+                      : row.panel.words.t("worldclock.ended")
+                    color: stageRow.ink
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   }
 
   // The last city stays; removing it would leave no way back.
@@ -480,6 +874,30 @@ Rectangle {
     font.pixelSize: Style.font.caption
   }
 
+  // A statement on the left, its date on the right; the statement gives way.
+  component FactLine: Item {
+    property var fact: ({ left: "", right: "" })
+    width: parent ? parent.width : 0
+    implicitHeight: factLeft.implicitHeight
+    visible: fact.left !== ""
+
+    Caption {
+      id: factLeft
+      anchors.left: parent.left
+      anchors.right: factRight.left
+      anchors.rightMargin: Style.spacing.md
+      text: parent.fact.left
+      elide: Text.ElideRight
+    }
+
+    Caption {
+      id: factRight
+      anchors.right: parent.right
+      text: parent.fact.right
+      color: row.fainter
+    }
+  }
+
   component LinkRow: Row {
     id: link
     signal clicked()
@@ -488,6 +906,9 @@ Rectangle {
       id: linkHover
       cursorShape: Qt.PointingHandCursor
     }
-    TapHandler { onTapped: link.clicked() }
+    TapHandler {
+      gesturePolicy: TapHandler.ReleaseWithinBounds
+      onTapped: link.clicked()
+    }
   }
 }

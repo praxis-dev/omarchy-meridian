@@ -7,6 +7,8 @@ import qs.Ui
 import "Model.js" as Model
 import "GlobeModel.js" as Solar
 import "Sort.js" as Sort
+import "Markets.js" as Markets
+import "Calendar.js" as Cal
 
 // A bar button that opens a panel of clocks, one row per city, and zooms into
 // a globe. QML has no Intl, so a `date` probe supplies each zone's offset and
@@ -55,7 +57,7 @@ Panel {
     if (!Sort.sameList(next, zones)) zones = next
   }
 
-  onStoredZonesChanged: { resort(); Qt.callLater(ensureLocated) }
+  onStoredZonesChanged: { resort(); Qt.callLater(ensureLocated); if (opened) Qt.callLater(refreshCalendar) }
   onSortModeChanged: resort()
   onProbeChanged: resort()
   onNowMsChanged: resort()
@@ -114,7 +116,115 @@ Panel {
     }
   }
 
-  readonly property var probeIds: needsSeed ? zoneIds.concat(Model.seedCandidateZones()) : zoneIds
+  // The exchanges' own zones are probed too: a Denver row trades on New York's clock.
+  readonly property var probeIds: {
+    var ids = needsSeed ? zoneIds.concat(Model.seedCandidateZones()) : zoneIds
+    return ids.concat(Markets.zonesNeeded(calendarRows).filter(function(id) { return ids.indexOf(id) < 0 }))
+  }
+
+  // ---- the opened card, markets and the calendar
+  // One card is open at a time, held by the city's key so a re-sort carries it.
+  property string expandedKey: ""
+
+  function toggleExpanded(index) {
+    var key = index >= 0 && index < zones.length ? Model.factsKey(zones[index]) : ""
+    expandedKey = key === expandedKey ? "" : key
+    if (expandedKey !== "") expandScroll.restart()
+  }
+
+  // Once the card has grown, bring all of it into view.
+  Timer {
+    id: expandScroll
+    interval: 300
+    onTriggered: {
+      var at = Model.indexOfZoneKey(root.zones, root.expandedKey)
+      if (at >= 0 && root.cityRows && !root.globeMode) root.scrollToItem(root.cityRows.itemAt(at))
+    }
+  }
+
+  // Storing the flag rebuilds the rows, so the rebuilt row is told to play
+  // the change it would otherwise appear already finished in.
+  property string marketFlip: ""
+
+  function toggleMarketAt(index) {
+    var at = storedIndex(index)
+    if (at < 0 || Model.isNamedZone(storedZones[at]) || !Markets.forZone(storedZones[at].id)) return
+    marketFlip = Model.factsKey(storedZones[at])
+    setZones(Model.setMarketAt(storedZones, at, storedZones[at].market !== true))
+  }
+
+  // Cities, not the named time zones: a zone has no exchange and no holidays.
+  readonly property var calendarRows: storedZones.filter(function(z) { return !Model.isNamedZone(z) })
+
+  // Each zone's coming clock changes, and each country's public holidays.
+  property var transitions: ({})
+  property var holidays: ({})
+  property var holidaysTried: ({})
+  property string countryText: ""
+
+  function countryOf(zoneId) { return Cal.zoneCountry(countryText, zoneId) }
+
+  // An exchange zone's clock for Markets.js, or null before it is probed.
+  function clockFor(zoneId) {
+    var known = probe[zoneId]
+    return known ? { offset: known.offsetMinutes, transitions: transitions[zoneId] || [] } : null
+  }
+
+  function refreshCalendar() {
+    if (probeIds.length > 0 && !transitionsProc.running) {
+      transitionsProc.command = Cal.transitionsCommand(probeIds, new Date(nowMs).getUTCFullYear())
+      transitionsProc.running = true
+    }
+    if (countryText === "" || holidaysProc.running) return
+    var year = new Date(nowMs).getUTCFullYear()
+    var keys = []
+    calendarRows.forEach(function(z) {
+      var exchange = Markets.forZone(z.id)
+      var countries = [countryOf(z.id), exchange ? exchange.country : ""]
+      countries.forEach(function(cc) {
+        for (var y = year; y <= year + 1; y++) {
+          var key = cc + ":" + y
+          if (cc !== "" && !holidaysTried[key] && keys.indexOf(key) < 0) keys.push(key)
+        }
+      })
+    })
+    if (keys.length === 0) return
+    var tried = Object.assign({}, holidaysTried)
+    keys.forEach(function(key) { tried[key] = true })
+    holidaysTried = tried
+    holidaysProc.command = Cal.holidaysCommand(keys)
+    holidaysProc.running = true
+  }
+
+  onCountryTextChanged: Qt.callLater(refreshCalendar)
+
+  Process {
+    id: transitionsProc
+    stdout: StdioCollector {
+      onStreamFinished: root.transitions = Object.assign({}, root.transitions, Cal.parseTransitions(text))
+    }
+  }
+
+  // Merged by country, so a second year or a city added later keeps the rest.
+  Process {
+    id: holidaysProc
+    onRunningChanged: if (!running) Qt.callLater(root.refreshCalendar)
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var fresh = Cal.parseHolidays(text)
+        var next = Object.assign({}, root.holidays)
+        for (var cc in fresh) next[cc] = Object.assign({}, next[cc] || {}, fresh[cc])
+        root.holidays = next
+      }
+    }
+  }
+
+  FileView {
+    id: countryTab
+    path: "/usr/share/zoneinfo/zone.tab"
+    printErrors: false
+    onLoaded: root.countryText = text()
+  }
 
   readonly property var formatLocale: Qt.locale(Commons.I18n.formatLocale)
   readonly property bool autoHour24: Model.usesTwentyFourHour(formatLocale.timeFormat(Locale.ShortFormat))
@@ -803,7 +913,8 @@ Panel {
       panel.ensureContent()
       focusKey = ""
       addSelected = false
-      tick(); refresh(); refreshFacts(); loadCatalog(); fetchProfiles()
+      expandedKey = ""
+      tick(); refresh(); refreshFacts(); loadCatalog(); fetchProfiles(); refreshCalendar()
       startOpeningSpin()
     } else {
       if (citySearch) citySearch.stop()
@@ -1091,6 +1202,21 @@ Panel {
       return "no city named " + city
     }
 
+    // A city's market hours, by its name: "on", "off"; anything else flips them.
+    function market(city: string, mode: string): string {
+      var name = String(city).trim().toLowerCase()
+      var wanted = String(mode).toLowerCase()
+      for (var i = 0; i < root.storedZones.length; i++) {
+        var z = root.storedZones[i]
+        if (z.label.toLowerCase() !== name) continue
+        if (Model.isNamedZone(z) || !Markets.forZone(z.id)) return "no exchange for " + city
+        var on = wanted === "on" ? true : wanted === "off" ? false : z.market !== true
+        root.setZones(Model.setMarketAt(root.storedZones, i, on))
+        return on ? "on" : "off"
+      }
+      return "no city named " + city
+    }
+
     // Where this machine is, on its own zone: "Fort Lauderdale".
     function here(city: string): string {
       if (root.localZone === "") return "zone not known yet"
@@ -1119,7 +1245,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: panel.loadedContent
-    contentWidth: panel.fittedContentWidth(Style.space(340))
+    contentWidth: panel.fittedContentWidth(Style.space(360))
     // The globe keeps the room it needs whatever the list's size.
     readonly property real sizeCap: Model.sizeCap(root.sizeMode, panel.availableCardHeight)
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight,
@@ -1152,13 +1278,15 @@ Panel {
         else root.shiftHour(dx)
       }
       // Return or Space on "Add a city" opens the search. Otherwise Space toggles
-      // the globe, and Return, which also arrives as an activate, does nothing.
+      // the globe, and Return, which also arrives as an activate, opens or shuts
+      // the picked city's card.
       property bool returnHandled: false
       onReturnRequested: returnHandled = true
       onActivateRequested: {
         var fromReturn = returnHandled
         returnHandled = false
         if (root.addSelected) root.startAdding()
+        else if (fromReturn && !root.globeMode && root.focusIndex >= 0) root.toggleExpanded(root.focusIndex)
         else if (!fromReturn && root.globeEnabled) root.setGlobeMode(!root.globeMode, false)
       }
       onTabRequested: function(direction) { root.switchPanel(direction) }
@@ -1166,7 +1294,7 @@ Panel {
       // "t" flips 24-hour and AM/PM time, like clicking a row's time, and Alt+T
       // flips Fahrenheit and Celsius, like clicking a temperature. On the list,
       // "s" steps the sort like its toggle, "l" marks the row you are in, "w" asks where you are, "h" takes the
-      // focus back home, and "p" edits who is in the picked city, like its person
+      // focus back home, "m" shows or hides the picked city's market hours, and "p" edits who is in the picked city, like its person
       // button.
       onTextKey: function(text, modifiers) {
         var key = text.toLowerCase()
@@ -1188,6 +1316,8 @@ Panel {
         } else if (!root.globeMode && key === "w") {
           if (root.choosingHere) hereSearch.stop()
           else root.startChoosingHere()
+        } else if (!root.globeMode && key === "m" && root.focusIndex >= 0) {
+          root.toggleMarketAt(root.focusIndex)
         } else if (!root.globeMode && key === "p" && root.focusIndex >= 0) {
           root.startPeopleEdit(root.focusIndex)
         }

@@ -20,6 +20,14 @@ Omarchy, with a plainer panel and a sortable list:
 - US time zones by name: search `pst`, `mnt`, `est` or "Pacific" to add
   Pacific Time and the others beside your cities
 - City search answers at once and offline, from a bundled list of 34,000 cities
+- Click a city to open its card: the next clock change there, the next public
+  holiday, and a checkbox for the local stock market's hours
+- Market hours, once checked, are drawn under the city's daylight strip:
+  the regular session as a bar, pre-market as a fine line, after hours as a
+  dotted one, the running stage in gold, with a countdown to the next stage.
+  The open card lists every stage with the time until it starts or ends
+- A named time zone (Pacific Time) has a clock change on its card and nothing
+  else: no market, no holidays
 
 Everything else is Elsewhen's: weather, sunrise and sunset, scrubbing a strip
 to shift every clock, the people in each city, and the globe.
@@ -66,10 +74,29 @@ omarchy-shell praxis-dev.meridian locate on    # or off
 omarchy-shell praxis-dev.meridian toggle
 ```
 
+## Markets and holidays
+
+Exchange hours are a bundled table (`Markets.js`) of about 35 exchanges, in
+each exchange's own time, weekdays only. A US city follows NYSE and Nasdaq,
+with their holidays and 13:00 early closes worked out by rule. For other
+exchanges only the country's public holidays are known, and an exchange does
+not keep all of them, so on such a day the row says "holiday, hours may
+differ" and keeps counting. Exchanges move their hours now and then; correct
+the table when one does.
+
+Clock changes come from the system's zone database (`zdump`), so countdowns
+across a change land on the right hour. Public holidays come from
+[Nager.Date](https://date.nager.at/) by country and are kept on disk for a
+month.
+
+```bash
+omarchy-shell praxis-dev.meridian market "New York" on   # or off
+```
+
 ## Keys
 
 `↑` `↓` pick a city, `←` `→` shift the clocks an hour, `Space` opens the globe,
-`s` sorts, `l` marks where you are, `z` steps the panel size, `a` adds a city, `p` edits who is there, `w` sets where you are,
+`s` sorts, `l` marks where you are, `z` steps the panel size, `a` adds a city, `Return` opens the picked city's card, `m` shows its market hours, `p` edits who is there, `w` sets where you are,
 `h` returns to home, `t` flips 12/24-hour, `Alt+T` flips °F/°C, `r` refreshes.
 
 ## Network
@@ -77,7 +104,9 @@ omarchy-shell praxis-dev.meridian toggle
 Like Elsewhen, the panel looks up city coordinates and weather from
 [Open-Meteo](https://open-meteo.com/) while it is open, and fetches a GitHub
 profile and avatar for any `@handle` you add to a city. City search reads the
-bundled `places.json` and asks Open-Meteo only for a name it does not hold.
+bundled `places.json` and asks Open-Meteo only for a name it does not hold. Public
+holidays are fetched from Nager.Date, one request per country and year, which
+sends the country code and nothing else.
 
 ## Data
 

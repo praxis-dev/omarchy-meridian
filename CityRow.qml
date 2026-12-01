@@ -13,7 +13,7 @@ import "Calendar.js" as Cal
 // while the list is in manual order, click it to turn the globe there and open
 // its card: the next clock change, the next public holiday, and a checkbox for
 // the local stock market's hours. Checked, the market's day is drawn under the
-// daylight strip with a countdown to its next stage, on the shut row too.
+// daylight strip as a fine accent line with a countdown to its next stage, on the shut row too.
 // A named time zone's card has the clock change alone. Every other toggle on
 // the row flips the setting for the whole list.
 Rectangle {
@@ -503,11 +503,14 @@ Rectangle {
         topPadding: Style.space(9)
         spacing: Style.space(8)
 
-        // The regular session is a bar, pre-market a hairline and after hours
-        // a dotted one; whichever is running turns gold.
+        // One fine line in the accent color, apart from the daylight above it:
+        // solid for pre-market and the regular session, dotted after hours,
+        // with a tick where each stage starts and ends. The running stage is
+        // at full strength, the regular session next, the rest fainter.
         Item {
+          id: marketTrack
           width: parent.width
-          height: strip.trackHeight
+          height: Style.space(5)
 
           Repeater {
             model: row.marketSpans
@@ -517,22 +520,14 @@ Rectangle {
               required property var modelData
               readonly property string kind: modelData.kind
               readonly property bool live: row.market !== null && row.market.liveStart === modelData.start
-              readonly property color ink: live ? row.panel.daylightMarker
-                : Util.alpha(row.foreground, kind === "open" ? 0.55 : 0.42)
-              x: parent.width * (strip.mirrored ? 1 - modelData.x1 : modelData.x0)
-              width: Math.max(2, parent.width * (modelData.x1 - modelData.x0))
+              readonly property color ink: Util.alpha(Commons.Color.accent, live ? 1 : kind === "open" ? 0.7 : 0.4)
+              readonly property color tick: Util.alpha(Commons.Color.accent, 0.85)
+              x: Math.round(parent.width * (strip.mirrored ? 1 - modelData.x1 : modelData.x0))
+              width: Math.max(2, Math.round(parent.width * (modelData.x1 - modelData.x0)))
               height: parent.height
 
               Rectangle {
-                visible: span.kind === "open"
-                anchors.fill: parent
-                radius: height / 2
-                color: span.ink
-                Behavior on color { ColorAnimation { duration: Style.duration(400) } }
-              }
-
-              Rectangle {
-                visible: span.kind === "pre"
+                visible: span.kind !== "post"
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
                 height: row.hairline
@@ -558,6 +553,11 @@ Rectangle {
                   }
                 }
               }
+
+              // The separators: one at each end of the stage. Stages that
+              // meet share a tick, drawn on the same pixel.
+              Rectangle { x: 0; width: row.hairline; height: parent.height; color: span.tick }
+              Rectangle { x: parent.width; width: row.hairline; height: parent.height; color: span.tick }
             }
           }
         }
@@ -727,7 +727,7 @@ Rectangle {
                     width: Style.space(5)
                     height: width
                     radius: width / 2
-                    color: row.panel.daylightMarker
+                    color: Commons.Color.accent
                     opacity: stageRow.phase === "live" ? 1 : 0
                     Behavior on opacity { NumberAnimation { duration: Style.duration(400) } }
                   }

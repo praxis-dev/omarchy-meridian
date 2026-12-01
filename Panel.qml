@@ -403,7 +403,7 @@ Panel {
 
   // The system zone names a representative city; a chosen `here` overrides it
   // while the machine stays on that zone, so a trip resets it on its own.
-  readonly property var hereZone: Model.resolveHere(setting("here", null), setting("homeCity", ""), localZone)
+  readonly property var hereZone: Model.resolveHere(setting("here", null), setting("homeCity", ""), localZone, storedZones)
   readonly property string homeCity: hereZone ? hereZone.label : ""
   readonly property var homeZone: hereZone || ({ label: "", id: localZone })
 

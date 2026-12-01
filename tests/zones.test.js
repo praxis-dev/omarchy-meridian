@@ -77,3 +77,12 @@ test("panel sizes step round and cap the height", () => {
   assert.strictEqual(Model.sizeCap("medium", 900), 600)
   assert.strictEqual(Model.sizeCap("full", 900), 0)
 })
+
+test("with nothing chosen, a city already tracked on the machine's zone is here", () => {
+  const rows = [{ label: "Tokyo", id: "Asia/Tokyo" }, { label: "Panama City", id: "America/Panama", lat: 8.99, lon: -79.52 }]
+  const here = Model.resolveHere(null, "", "America/Panama", rows)
+  assert.deepStrictEqual(here, { label: "Panama City", id: "America/Panama", chosen: false, lat: 8.99, lon: -79.52 })
+  assert.strictEqual(Model.resolveHere(null, "", "America/Bogota", rows).label, "Bogota")
+  // A choice made on this zone still wins.
+  assert.strictEqual(Model.resolveHere({ name: "Colon", zone: "America/Panama" }, "", "America/Panama", rows).label, "Colon")
+})

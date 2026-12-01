@@ -378,7 +378,7 @@ function homeCityAfterTap(label, zoneId, homeOverride, localZone) {
 // Where "here" is: the stored `here` place while this machine is still on its
 // zone, else the older `homeCity` name, else the zone's own city. `chosen` is
 // false only for that last guess. Null until the machine's zone is known.
-function resolveHere(here, legacyCity, localZone) {
+function resolveHere(here, legacyCity, localZone, zones) {
   var zone = String(localZone || "")
   if (zone === "") return null
   if (here && typeof here === "object" && String(here.zone || "") === zone) {
@@ -387,6 +387,11 @@ function resolveHere(here, legacyCity, localZone) {
   }
   var legacy = cleanLabel(legacyCity)
   if (legacy !== "") return { label: legacy, id: zone, chosen: true }
+  // Nothing chosen on this zone: a city already tracked on it stands for here,
+  // so arriving in Panama marks "Panama City" rather than adding "Panama".
+  var list = zones || []
+  for (var i = 0; i < list.length; i++)
+    if (list[i].id === zone) return withPlace({ label: list[i].label, id: zone, chosen: false }, list[i])
   return { label: labelForZoneId(zone), id: zone, chosen: false }
 }
 

@@ -4,15 +4,20 @@ import qs.Commons as Commons
 import qs.Ui
 import "GlobeModel.js" as Solar
 
-// The strip above the list: the sort toggle at one end, the little globe in
-// the far corner. The globe is the door into globe mode and, once the big
-// globe has left it, the cross back out.
+// The head of the panel, laid out like every Omarchy panel's: the little
+// globe where the icon goes, the title with the city you are in under it, a
+// rule, then the list's controls on a line of their own. The globe is the
+// door into globe mode and, once the big globe has left it, the cross back out.
 Item {
   id: hero
 
   property color foreground: Commons.Color.foreground
   property color dim: Qt.darker(foreground, 1.55)
   property string fontFamily: Style.font.family
+
+  property string title: ""
+  // Under the title, in capitals: the city you are in.
+  property string meta: ""
 
   // What the sort toggle reads, and a note beside it: how far the clocks are
   // shifted while a strip is scrubbed.
@@ -48,33 +53,80 @@ Item {
   signal locateClicked()
   signal globeClicked(bool slow)
 
-  // Three turns that land on `lon`; null replays the last endpoints.
+  // Three turns that land on `lon`; null replays the last endpoints. The
+  // globe is redrawn every frame it turns, so the turn waits until the
+  // panel's card has grown out of the bar.
   function spinOpening(lon) {
     globeSpin.stop()
+    focusSpin.stop()
     if (lon !== null) {
-      globeSpin.from = lon - 1080
-      globeSpin.to = lon
+      spinTurn.from = lon - 1080
+      spinTurn.to = lon
     }
     globeSpin.restart()
+    heroIcon.spin = spinTurn.from
   }
 
-  // `from` is passed in: once the focus changes, the rest binding has already moved spin.
-  function turn(from, lon) {
+  // `from` is passed in: once the focus changes, the rest binding has already
+  // moved spin. `wait` holds the globe still that long first.
+  function turn(from, lon, wait) {
     globeSpin.stop()
-    focusSpin.from = from
-    focusSpin.to = from + Solar.shortestTurn(from, lon)
+    focusSpin.stop()
+    focusWait.duration = wait || 0
+    focusTurn.from = from
+    focusTurn.to = from + Solar.shortestTurn(from, lon)
     focusSpin.restart()
+    heroIcon.spin = from
   }
 
-  implicitHeight: heroIcon.implicitHeight
+  readonly property real headHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight)
+  implicitHeight: headHeight + Style.space(12) + 1 + Style.space(12) + listControls.implicitHeight
+
+  Column {
+    id: heroLabels
+    anchors.left: heroIcon.right
+    anchors.leftMargin: Style.space(14)
+    anchors.right: locator.left
+    anchors.rightMargin: Style.spacing.md
+    anchors.verticalCenter: heroIcon.verticalCenter
+    spacing: Style.space(2)
+
+    Text {
+      textFormat: Text.PlainText
+      width: parent.width
+      text: hero.title
+      color: hero.foreground
+      font.family: hero.fontFamily
+      font.pixelSize: Style.font.title
+      font.bold: true
+      elide: Text.ElideRight
+    }
+
+    Text {
+      textFormat: Text.PlainText
+      width: parent.width
+      text: hero.meta.toUpperCase()
+      visible: text !== ""
+      color: Qt.darker(hero.foreground, 1.4)
+      font.family: hero.fontFamily
+      font.pixelSize: Style.font.caption
+      font.bold: true
+      font.letterSpacing: 1.2
+      elide: Text.ElideRight
+    }
+  }
+
+  PanelSeparator {
+    y: hero.headHeight + Style.space(12)
+    foreground: hero.foreground
+  }
 
   // The list's controls leave with the list.
   Row {
     id: listControls
     anchors.left: parent.left
-    anchors.right: locator.left
-    anchors.rightMargin: Style.spacing.md
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
     spacing: Style.space(14)
     opacity: 1 - Util.clamp(hero.zoom / 0.3, 0, 1)
     visible: opacity > 0
@@ -88,6 +140,7 @@ Item {
         color: sortHover.hovered || hero.sortActive ? hero.foreground : hero.dim
         font.family: hero.fontFamily
         font.pixelSize: Style.font.caption
+        font.bold: true
       }
 
       Text {
@@ -96,6 +149,7 @@ Item {
         color: sortHover.hovered || hero.sortActive ? hero.foreground : hero.dim
         font.family: hero.fontFamily
         font.pixelSize: Style.font.caption
+        font.bold: true
       }
 
       HoverHandler {
@@ -112,6 +166,7 @@ Item {
       color: hourHover.hovered ? hero.foreground : hero.dim
       font.family: hero.fontFamily
       font.pixelSize: Style.font.caption
+      font.bold: true
 
       HoverHandler {
         id: hourHover
@@ -127,6 +182,7 @@ Item {
       color: sizeHover.hovered ? hero.foreground : hero.dim
       font.family: hero.fontFamily
       font.pixelSize: Style.font.caption
+      font.bold: true
 
       HoverHandler {
         id: sizeHover
@@ -143,6 +199,7 @@ Item {
       color: Commons.Color.accent
       font.family: hero.fontFamily
       font.pixelSize: Style.font.caption
+      font.bold: true
     }
   }
 
@@ -151,9 +208,8 @@ Item {
   // beside it grow to.
   Item {
     id: locator
-    anchors.right: heroIcon.left
-    anchors.rightMargin: Style.spacing.md
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: parent.right
+    anchors.verticalCenter: heroIcon.verticalCenter
     width: locatorMark.width + Style.space(8)
     height: locatorMark.height + Style.space(8)
     opacity: listControls.opacity
@@ -185,8 +241,8 @@ Item {
 
   Item {
     id: heroIcon
-    anchors.right: parent.right
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.left: parent.left
+    y: Math.round((hero.headHeight - height) / 2)
     implicitWidth: Math.round(Style.font.display * 1.1)
     implicitHeight: Math.round(Style.font.display * 1.1)
     width: implicitWidth
@@ -245,20 +301,32 @@ Item {
       }
     }
 
-    NumberAnimation {
+    SequentialAnimation {
       id: globeSpin
-      target: heroIcon
-      property: "spin"
-      duration: Style.duration(1250)
-      easing.type: Easing.OutQuart
+
+      PauseAnimation { duration: Style.duration(220) }
+
+      NumberAnimation {
+        id: spinTurn
+        target: heroIcon
+        property: "spin"
+        duration: Style.duration(1250)
+        easing.type: Easing.OutQuart
+      }
     }
 
-    NumberAnimation {
+    SequentialAnimation {
       id: focusSpin
-      target: heroIcon
-      property: "spin"
-      duration: Style.duration(700)
-      easing.type: Easing.OutCubic
+
+      PauseAnimation { id: focusWait; duration: 0 }
+
+      NumberAnimation {
+        id: focusTurn
+        target: heroIcon
+        property: "spin"
+        duration: Style.duration(700)
+        easing.type: Easing.OutCubic
+      }
     }
   }
 }

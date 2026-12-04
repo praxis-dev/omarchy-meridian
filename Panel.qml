@@ -126,20 +126,61 @@ Panel {
   // One card is open at a time, held by the city's key so a re-sort carries it.
   property string expandedKey: ""
 
+  // The one time a card, the panel's height and the scroll all move in, on
+  // one curve, so a click is a single motion.
+  readonly property int cardTime: 200
+
   function toggleExpanded(index) {
     var key = index >= 0 && index < zones.length ? Model.factsKey(zones[index]) : ""
     expandedKey = key === expandedKey ? "" : key
-    if (expandedKey !== "") expandScroll.restart()
+    followRows()
+    if (expandedKey !== "") revealRow(index)
   }
 
-  // Once the card has grown, bring all of it into view.
+  // While a row grows or shrinks, the panel's height follows it frame for
+  // frame. Left to its own easing it would chase a height that is still
+  // moving, and lag behind the rows it holds.
+  function followRows() {
+    panel.heightLive = false
+    rowsSettle.restart()
+  }
+
   Timer {
-    id: expandScroll
-    interval: 300
-    onTriggered: {
-      var at = Model.indexOfZoneKey(root.zones, root.expandedKey)
-      if (at >= 0 && root.cityRows && !root.globeMode) root.scrollToItem(root.cityRows.itemAt(at))
+    id: rowsSettle
+    interval: Style.duration(root.cardTime) + 80
+    onTriggered: panel.heightLive = root.opened
+  }
+
+  // Scrolls to where the row will be once every card has finished moving, in
+  // step with the cards, rather than after them.
+  function revealRow(index) {
+    if (!scroller || !cityRows || globeMode) return
+    var first = cityRows.itemAt(0)
+    var item = cityRows.itemAt(index)
+    if (!first || !item) return
+    var top = first.mapToItem(scrollContent, 0, 0).y
+    var grown = 0
+    for (var i = 0; i < zones.length; i++) {
+      var other = cityRows.itemAt(i)
+      if (!other) continue
+      if (i < index) top += other.finalHeight + 1
+      grown += other.finalHeight - other.height
     }
+    var content = scrollContent.implicitHeight + grown
+    var view = Math.min(content, panel.fittedContentHeight(content, panel.sizeCap) - panel.verticalContentInset)
+    var y = scroller.contentY
+    if (top < y) y = top
+    else if (top + item.finalHeight > y + view) y = top + item.finalHeight - view
+    y = Util.clamp(y, 0, Math.max(0, content - view))
+    if (Math.abs(y - scroller.contentY) > 0.5) scroller.scrollTo(y, cardTime)
+  }
+
+  // The content is built a moment after start rather than on the first click,
+  // so the first opening is as quick as every later one.
+  Timer {
+    interval: 3000
+    running: true
+    onTriggered: panel.ensureContent()
   }
 
   // Storing the flag rebuilds the rows, so the rebuilt row is told to play
@@ -150,6 +191,7 @@ Panel {
     var at = storedIndex(index)
     if (at < 0 || Model.isNamedZone(storedZones[at]) || !Markets.forZone(storedZones[at].id)) return
     marketFlip = Model.factsKey(storedZones[at])
+    followRows()
     setZones(Model.setMarketAt(storedZones, at, storedZones[at].market !== true))
   }
 
@@ -548,11 +590,13 @@ Panel {
   readonly property real focusLat: focusKnown ? focusPlace.lat : 0
   readonly property real focusLon: focusKnown ? focusPlace.lon : 0
 
-  function focusOn(index) {
+  // `afterCard` holds the little globe's turn until a card that opens with
+  // the same click has finished: the globe is redrawn every frame it turns.
+  function focusOn(index, afterCard) {
     addSelected = false
     var from = hero ? hero.spin : 0
     focusKey = index >= 0 && index < zones.length ? Model.factsKey(zones[index]) : ""
-    if (focusKnown && hero) hero.turn(from, focusLon)
+    if (focusKnown && hero) hero.turn(from, focusLon, afterCard === true ? cardTime + 40 : 0)
   }
 
   // Past the last city, the list's cursor rests on "Add a city"; the globe stays put.
@@ -608,13 +652,15 @@ Panel {
   FontMetrics {
     id: nameFontMetrics
     font.family: root.fontFamily
-    font.pixelSize: Style.font.subtitle
+    font.pixelSize: Style.font.body
+    font.bold: true
   }
 
   TextMetrics {
     id: nameCapMetrics
     font.family: root.fontFamily
-    font.pixelSize: Style.font.subtitle
+    font.pixelSize: Style.font.body
+    font.bold: true
     text: "M"
   }
 
@@ -626,8 +672,8 @@ Panel {
   TextMetrics {
     id: widestTimeMetrics
     font.family: root.fontFamily
-    font.pixelSize: Style.font.heading
-    font.weight: Font.DemiBold
+    font.pixelSize: Style.font.body
+    font.bold: true
     // In the language's digits, which are not all as wide as ASCII ones.
     text: Model.formatTime({ hour: 0, minute: 0 }, true, root.words)
   }
@@ -635,7 +681,7 @@ Panel {
   TextMetrics {
     id: meridiemMetrics
     font.family: root.fontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
     text: root.formatLocale.pmText.length > root.formatLocale.amText.length
       ? root.formatLocale.pmText : root.formatLocale.amText
   }
@@ -1245,7 +1291,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: panel.loadedContent
-    contentWidth: panel.fittedContentWidth(Style.space(360))
+    contentWidth: panel.fittedContentWidth(Style.space(440))
     // The globe keeps the room it needs whatever the list's size.
     readonly property real sizeCap: Model.sizeCap(root.sizeMode, panel.availableCardHeight)
     contentHeight: panel.fittedContentHeight(panel.loadedContentHeight,
@@ -1340,8 +1386,9 @@ Panel {
         onHeightChanged: clamp()
         onContentHeightChanged: clamp()
 
-        function scrollTo(y) {
+        function scrollTo(y, time) {
           scrollAnim.stop()
+          scrollAnim.duration = Style.duration(time || 160)
           scrollAnim.from = contentY
           scrollAnim.to = y
           scrollAnim.start()
@@ -1357,7 +1404,6 @@ Panel {
           id: scrollAnim
           target: scroller
           property: "contentY"
-          duration: Style.duration(160)
           easing.type: Easing.OutCubic
         }
 
@@ -1373,11 +1419,13 @@ Panel {
         Column {
           id: scrollContent
           width: scroller.width - Style.space(12)
-          spacing: Style.spacing.panelGap
+          spacing: Style.space(12)
 
           Header {
             id: hero
             width: parent.width
+            title: strings.t("elsewhen.worldClock")
+            meta: root.homeCity
             sortLabel: root.sortLabel
             sortActive: !root.reorderable
             hourLabel: root.hour24 ? strings.t("worldclock.hour24") : strings.t("worldclock.hour12")
@@ -1449,12 +1497,14 @@ Panel {
                 id: listWrap
                 y: Style.space(12)
                 width: stage.width
-                spacing: Style.spacing.panelGap
+                spacing: Style.space(12)
 
                 Column {
                   visible: root.zoom < 1
                   width: parent.width
-                  spacing: Style.spacing.md
+                  // One pixel for the rule; the rows fill everything else, so
+                  // the cursor reaches from rule to rule.
+                  spacing: 1
 
                   // The zone list, not clockRows: that ticks, and would
                   // rebuild every delegate mid-drag.
@@ -1464,6 +1514,12 @@ Panel {
 
                     CityRow { panel: root }
                   }
+                }
+
+                PanelSeparator {
+                  visible: opacity > 0
+                  opacity: 1 - Util.clamp(root.zoom / 0.3, 0, 1)
+                  foreground: root.foreground
                 }
 
                 CitySearch {

@@ -16,7 +16,10 @@ import "Calendar.js" as Cal
 // daylight strip in grey, the running stage in gold, with a countdown to its next stage, on the shut row too.
 // A named time zone's card has the clock change alone. Every other toggle on
 // the row flips the setting for the whole list.
-Rectangle {
+//
+// The row is flat on the panel, ruled off from the one above; the pointer or
+// the picked city draws the shared cursor round it.
+CursorSurface {
   id: row
 
   required property var modelData
@@ -24,7 +27,7 @@ Rectangle {
   // The owning Panel: the row reads its clock, facts and drag state.
   property var panel
 
-  readonly property color foreground: panel.foreground
+  foreground: panel.foreground
   readonly property color dim: panel.dim
   readonly property color fainter: panel.fainter
   readonly property string fontFamily: panel.fontFamily
@@ -44,17 +47,7 @@ Rectangle {
   property real lock: here ? 1 : 0
   Behavior on lock { NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutCubic } }
 
-  // Lightest at midday, darkest at night, so the list dims into the small hours.
-  readonly property real dayFill: 0.10
-  readonly property real phaseFill: {
-    var p = ready ? rowData.phase : "day"
-    if (p === "day") return dayFill
-    if (p === "night") return 0.035
-    return 0.07
-  }
-  readonly property real hoverLift: 0.05
-
-  readonly property int pad: Style.space(15)
+  readonly property int pad: Style.space(12)
   readonly property int stripGap: Style.space(9)
   readonly property real hairline: Math.max(1, Style.space(1))
 
@@ -62,8 +55,9 @@ Rectangle {
   readonly property string key: Model.factsKey(modelData)
   readonly property bool expanded: panel.expandedKey === key
   // 0 shut, 1 open: the card's height and opacity both ride on it.
+  // In the panel's one time and curve, which its height and scroll share.
   property real openness: expanded ? 1 : 0
-  Behavior on openness { NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutQuart } }
+  Behavior on openness { NumberAnimation { duration: Style.duration(row.panel.cardTime); easing.type: Easing.OutCubic } }
 
   // A zone row has a clock and nothing else.
   readonly property bool zoneRow: Model.isNamedZone(modelData)
@@ -75,7 +69,7 @@ Rectangle {
   property real marketReveal: marketOn !== flipHold ? 1 : 0
   Behavior on marketReveal {
     id: marketEase
-    NumberAnimation { duration: Style.duration(320); easing.type: Easing.OutQuart }
+    NumberAnimation { duration: Style.duration(row.panel.cardTime); easing.type: Easing.OutCubic }
   }
   Component.onCompleted: {
     if (panel.marketFlip !== key) return
@@ -142,15 +136,21 @@ Rectangle {
   // looks as tall above the name as below the strip.
   readonly property real baseHeight: (pad - panel.capGap) + rowLabels.implicitHeight + stripGap + strip.trackHeight + pad
   implicitHeight: baseHeight + marketWrap.height + cardWrap.height
-  radius: Style.cornerRadius
-  // Opaque: knocked-aside rows pass over one another and over the globe.
-  // Hover lifts a row from its own time of day. The picked city takes the
-  // brightest lifted fill whatever its time of day, so a night row picked by the
-  // arrow keys never reads darker than the daytime rows around it.
+  // The height once the card and the market line have finished moving.
+  readonly property real finalHeight: baseHeight + (marketOn ? marketLine.implicitHeight : 0)
+    + (expanded ? card.implicitHeight : 0)
   readonly property bool picked: panel.focusIndex === index && !panel.addSelected
   readonly property bool lit: rowHover.hovered || picked
-  color: Model.mix(Commons.Color.popups.background, foreground,
-    picked ? dayFill + hoverLift : rowHover.hovered ? phaseFill + hoverLift : phaseFill)
+  hasCursor: lit
+  // Opaque: knocked-aside rows pass over one another and over the globe.
+  color: Qt.tint(Commons.Color.popups.background, hasCursor ? fill : "transparent")
+
+  // A rule between this city and the one above, in the gap.
+  PanelSeparator {
+    visible: row.index > 0
+    y: -1
+    foreground: row.foreground
+  }
 
   // Transforms leave the Column's layout alone: the knock that clears the
   // globe's way, then the drag offset.
@@ -233,7 +233,7 @@ Rectangle {
 
     onReleased: {
       if (armed) row.panel.releaseRowDrag()
-      else { row.panel.focusOn(row.index); row.panel.toggleExpanded(row.index) }
+      else { row.panel.focusOn(row.index, true); row.panel.toggleExpanded(row.index) }
       finish()
     }
     onCanceled: {
@@ -262,8 +262,8 @@ Rectangle {
       TextMetrics {
         id: nameMetrics
         font.family: row.fontFamily
-        font.pixelSize: Style.font.subtitle
-        font.weight: Font.DemiBold
+        font.pixelSize: Style.font.body
+        font.bold: true
         text: row.rowData.label
       }
 
@@ -276,8 +276,8 @@ Rectangle {
         text: row.rowData.label
         color: row.foreground
         font.family: row.fontFamily
-        font.pixelSize: Style.font.subtitle
-        font.weight: Font.DemiBold
+        font.pixelSize: Style.font.body
+        font.bold: true
         elide: Text.ElideRight
       }
 
@@ -358,7 +358,7 @@ Rectangle {
       width: parent.width
       visible: row.editingPeople
       verticalPadding: Style.space(3)
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Style.font.bodySmall
       font.family: row.fontFamily
       foreground: row.foreground
       placeholderText: row.panel.words.t("elsewhen.peoplePlaceholder")
@@ -740,7 +740,7 @@ Rectangle {
                   }
 
                   Caption {
-                    x: Style.space(101)
+                    x: Style.space(124)
                     text: !stageRow.stage || !row.ready ? ""
                       : Model.formatMinuteOfDay(Markets.minuteOfDay(stageRow.stage.start, row.rowData.offsetMinutes), row.panel.hour24, row.panel.words)
                         + "\u2013"
@@ -833,8 +833,8 @@ Rectangle {
         text: row.ready ? row.rowData.time : "--:--"
         color: row.foreground
         font.family: row.fontFamily
-        font.pixelSize: Style.font.heading
-        font.weight: Font.DemiBold
+        font.pixelSize: Style.font.body
+        font.bold: true
       }
 
       Caption {
@@ -869,7 +869,7 @@ Rectangle {
     textFormat: Text.PlainText
     color: row.dim
     font.family: row.fontFamily
-    font.pixelSize: Style.font.caption
+    font.pixelSize: Style.font.bodySmall
   }
 
   // A statement on the left, its date on the right; the statement gives way.

@@ -30,6 +30,13 @@ tests, and commits.
 - `i18n/` — the plugin's own catalogs, copied from Omarchy's `elsewhen.*`
   keys; new strings are `worldclock.*`
 - Own id, IPC target, and data-file paths, so it runs beside the built-in
+- The look of the other panels: `Header.qml` is laid out as a `PanelHero`
+  (globe, title, the city you are in), the rows are flat with a rule between
+  them and the shared cursor (`CursorSurface`) on the hovered or picked one
+- One motion per click: a card, the panel's height and the scroll all move in
+  `cardTime` on one curve (`followRows()` and `revealRow()` in `Panel.qml`),
+  and the little globe turns only after it. Anything new that changes a row's
+  height calls `followRows()` and counts in the row's `finalHeight`
 
 ## Rules
 

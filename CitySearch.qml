@@ -87,18 +87,38 @@ Column {
 
   spacing: Style.spacing.md
 
-  Button {
+  // A heading to click, not a boxed button: the panel keeps its boxes for
+  // the row the cursor is on.
+  Item {
     width: parent.width
     // Matches the field, so opening the search does not shift the layout.
     height: field.implicitHeight
     visible: !search.active && search.showButton
-    text: search.buttonText
-    fontSize: search.fontSize
-    foreground: search.foreground
-    fontFamily: search.fontFamily
-    bordered: true
-    hasCursor: search.hasCursor
-    onClicked: search.start()
+
+    Rectangle {
+      anchors.fill: parent
+      visible: addMouse.containsMouse || search.hasCursor
+      color: search.foreground
+      opacity: 0.08
+    }
+
+    PanelSectionHeader {
+      anchors.left: parent.left
+      anchors.leftMargin: Style.spacing.rowPaddingX
+      anchors.verticalCenter: parent.verticalCenter
+      text: search.buttonText
+      foreground: search.foreground
+      fontFamily: search.fontFamily
+      topPadding: 0
+    }
+
+    MouseArea {
+      id: addMouse
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: search.start()
+    }
   }
 
   TextField {

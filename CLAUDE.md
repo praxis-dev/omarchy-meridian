@@ -6,6 +6,16 @@ unmodified upstream import, so `git diff <first-commit>` shows the whole fork.
 Keep personal details (names, email, the author's own city list) out of code,
 tests, and commits.
 
+## Following upstream
+
+The `upstream` branch holds Elsewhen exactly as Omarchy ships it, one commit
+per Omarchy release that changed it; nothing of ours goes there. When a new
+Omarchy release changes Elsewhen: check out `upstream`, replace its files with
+the new `shell/plugins/panels/elsewhen`, commit as "Import Elsewhen <version>
+from Omarchy <release>", then merge `upstream` into `main` and run the tests.
+New upstream code can need the new shell (4.6's search needs its `TextField`),
+so merge on a side branch before the update and move `main` to it after.
+
 ## What differs from upstream
 
 - `Header.qml` replaces `HeroTitle.qml`: sort toggle, globe icon in the corner
